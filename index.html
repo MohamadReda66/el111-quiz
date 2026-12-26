@@ -173,7 +173,7 @@ let order = [], idx = 0, okCount = 0, noCount = 0, answered = false, wrongList =
 
 function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 function rich(s){
-  return esc(s).replace(/[A-Za-z][A-Za-z0-9'\u2019\-\.\/ ]*/g, m => '<bdi dir="ltr">' + m + '</bdi>');
+  return esc(s).replace(/[A-Za-z][A-Za-z0-9'\u2019\-\.,:\/]*(?: [A-Za-z0-9'\u2019\-\.,:\/]+)*/g, m => '<bdi dir="ltr">' + m + '</bdi>');
 }
 
 function shuffle(a){
