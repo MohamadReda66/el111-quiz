@@ -119,6 +119,43 @@
   .wq .ex{font-size:13.5px; color:var(--muted); margin:0; line-height:1.65}
   .hidden{display:none !important}
   .hint{font-size:13px; color:var(--muted); text-align:center; margin:10px 0 0}
+  /* ---- progress, resume and jump ---- */
+  .bar{cursor:pointer; touch-action:manipulation}
+  .jumpbar{display:flex; gap:8px; align-items:center; margin:0 0 10px}
+  .jumpbar input{
+    flex:1 1 auto; min-width:0; border:1.5px solid var(--line); background:#fff; color:var(--ink);
+    border-radius:12px; padding:10px 12px; font-family:inherit; font-size:15px; font-weight:700;
+    text-align:center; font-variant-numeric:tabular-nums; -moz-appearance:textfield;
+  }
+  .jumpbar input::-webkit-outer-spin-button,
+  .jumpbar input::-webkit-inner-spin-button{-webkit-appearance:none; margin:0}
+  .jumpbar input::placeholder{font-weight:600; color:var(--muted)}
+  .jumpbar button{
+    flex:0 0 auto; border:1.5px solid var(--accent); background:#fff; color:var(--accent);
+    border-radius:12px; padding:10px 14px; font-family:inherit; font-size:14px; font-weight:800;
+    cursor:pointer; white-space:nowrap;
+  }
+  .jumpbar button.solid{background:var(--accent); color:#fff}
+  .gridbox{
+    background:#fff; border:1px solid var(--line); border-radius:16px; padding:10px; margin:0 0 12px;
+  }
+  .gridhead{font-size:13px; font-weight:800; color:var(--muted); margin:0 0 8px; text-align:right}
+  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(40px,1fr)); gap:7px; max-height:40vh; overflow:auto}
+  .grid button{
+    border:1.5px solid var(--line); background:#fff; color:var(--muted); border-radius:10px;
+    padding:8px 0; font-family:inherit; font-size:13px; font-weight:800; cursor:pointer;
+    font-variant-numeric:tabular-nums;
+  }
+  .grid button.ok{background:var(--ok-soft); border-color:#bbe3c8; color:var(--ok)}
+  .grid button.bad{background:var(--bad-soft); border-color:#f3c6c6; color:var(--bad)}
+  .grid button.cur{border-color:var(--accent); color:var(--accent); box-shadow:inset 0 0 0 2px var(--accent-soft)}
+  .resume{background:#fff; border:1px solid var(--line); border-radius:20px; padding:18px 16px; text-align:center}
+  .resume .big{font-size:20px; font-weight:900; color:var(--accent); margin:0 0 6px; font-variant-numeric:tabular-nums}
+  .resume .sub{font-size:14px; color:var(--muted); margin:0 0 14px; line-height:1.7}
+  .resume .row{display:flex; flex-direction:column; gap:10px}
+  .resume .row button{border-radius:14px; padding:13px 16px; font-size:15.5px; font-weight:800; font-family:inherit; cursor:pointer}
+  .resume .go{background:var(--accent); color:#fff; border:0; box-shadow:0 6px 18px rgba(15,118,110,.22)}
+  .resume .reset{background:#fff; color:var(--bad); border:1.5px solid #f3c6c6}
 </style>
 </head>
 <body>
@@ -127,10 +164,24 @@
     <div class="brand">EL111 · مراجعة الفاينل</div>
     <div class="counters"><span>سؤال <b id="cNum">1</b>/<b id="cTot">0</b></span><span>صح <b id="cOk">0</b></span><span>غلط <b id="cNo">0</b></span></div>
   </div>
-  <div class="bar"><i id="barFill"></i></div>
+  <div class="bar" id="bar" title="اضغط على الشريط تنقل"><i id="barFill"></i></div>
 </header>
 
 <main id="main">
+  <div id="resume" class="resume hidden"></div>
+
+  <div id="jumpWrap">
+    <div class="jumpbar">
+      <input id="jumpNum" type="number" inputmode="numeric" min="1" step="1" placeholder="روح لسؤال…" aria-label="روح لسؤال">
+      <button id="jumpBtn" class="solid" type="button">روح</button>
+      <button id="gridBtn" type="button">كل الأسئلة</button>
+    </div>
+    <div id="gridBox" class="gridbox hidden">
+      <p class="gridhead">اضغط على أي رقم تنقل له · أخضر = صح · أحمر = غلط</p>
+      <div id="grid" class="grid"></div>
+    </div>
+  </div>
+
   <div id="quiz">
     <div class="chip" id="chip"></div>
     <details class="passage hidden" id="pBox">
@@ -169,37 +220,127 @@ const PASSAGES = {"brain": {"title": "The Human Brain", "text": "The brain is th
 const LABELS = {"g": "قواعد ومفردات", "brain": "قطعة 1 · The Human Brain", "chocolate": "قطعة 2 · Chocolate", "la": "قطعة 3 · Los Angeles", "stress": "قطعة 4 · Stress", "music": "قطعة 5 · Music"};
 
 const $ = id => document.getElementById(id);
-let order = [], idx = 0, okCount = 0, noCount = 0, answered = false, wrongList = [];
+const STORE_KEY = 'el111_quiz_progress_v1';
+const KEYS = ['A','B','C','D','E'];
+const TOTAL = QUESTIONS.length;
+
+let S = null;
 
 function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 function rich(s){
-  return esc(s).replace(/[A-Za-z][A-Za-z0-9'\u2019\-\.,:\/]*(?: [A-Za-z0-9'\u2019\-\.,:\/]+)*/g, m => '<bdi dir="ltr">' + m + '</bdi>');
+  return esc(s).replace(/[A-Za-z][A-Za-z0-9'\u2019\-\.,:\/]*(?: [A-Za-z0-9'\u2019\-\.,:\/]+)*/g, m => ' ' + m + ' ');
 }
-
 function shuffle(a){
   for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
   return a;
 }
 
-function start(){
-  order = shuffle(QUESTIONS.map((_,i)=>i));
-  idx = 0; okCount = 0; noCount = 0; wrongList = [];
-  $('cTot').textContent = QUESTIONS.length;
+/* ---------- state ---------- */
+function freshState(){
+  return {v:1, order: shuffle(QUESTIONS.map((_,i)=>i)), ans:{}, idx:0, done:false, ts:Date.now()};
+}
+function save(){
+  if(!S) return;
+  try{ S.ts = Date.now(); localStorage.setItem(STORE_KEY, JSON.stringify(S)); }catch(e){}
+}
+function loadSaved(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(!raw) return null;
+    const st = JSON.parse(raw);
+    if(!st || !Array.isArray(st.order) || st.order.length !== TOTAL) return null;
+    const seen = {};
+    for(const k of st.order){
+      if(!Number.isInteger(k) || k<0 || k>=TOTAL || seen[k]) return null;
+      seen[k] = 1;
+    }
+    if(!st.ans || typeof st.ans !== 'object') st.ans = {};
+    const clean = {};
+    Object.keys(st.ans).forEach(k => {
+      const pos = +k, v = st.ans[k];
+      if(Number.isInteger(pos) && pos>=0 && pos<TOTAL && Number.isInteger(v) && v>=0 && v < QUESTIONS[st.order[pos]].o.length) clean[pos] = v;
+    });
+    st.ans = clean;
+    if(!Number.isInteger(st.idx) || st.idx<0 || st.idx>=TOTAL) st.idx = 0;
+    st.done = !!st.done;
+    return st;
+  }catch(e){ return null; }
+}
+function clearSaved(){ try{ localStorage.removeItem(STORE_KEY); }catch(e){} }
+
+function stats(){
+  let ok=0, no=0, answeredCount=0; const wrong=[];
+  Object.keys(S.ans).forEach(k => {
+    const pos = +k, q = QUESTIONS[S.order[pos]], p = S.ans[k];
+    answeredCount++;
+    if(p === q.a) ok++; else { no++; wrong.push({pos:pos, q:q}); }
+  });
+  return {ok:ok, no:no, wrong:wrong, answeredCount:answeredCount};
+}
+function pctDone(){
+  const st = stats();
+  return Math.round(st.answeredCount / TOTAL * 100);
+}
+
+/* ---------- views ---------- */
+function showQuiz(){
+  $('resume').classList.add('hidden');
   $('end').classList.add('hidden');
   $('quiz').classList.remove('hidden');
-  $('nextBtn').textContent = 'السؤال اللي بعده';
-  render();
-  window.scrollTo({top:0, behavior:'instant'});
+  $('jumpWrap').classList.remove('hidden');
+  document.querySelector('.bottombar').classList.remove('hidden');
+}
+function resumePos(){
+  return (S.ans[S.idx] != null && S.idx < TOTAL - 1) ? S.idx + 1 : S.idx;
+}
+function hasProgress(){
+  return !!S && (S.done || Object.keys(S.ans).length > 0 || S.idx > 0);
+}
+function showResume(){
+  const st = stats();
+  const n = resumePos() + 1;
+  const card = $('resume');
+  let html = '';
+  if(S.done){
+    html = '<p class="big">خلصت الكويز — ' + st.ok + ' / ' + TOTAL + '</p>' +
+           '<p class="sub">جاوبت على كل الأسئلة. تقدر تشوف النتيجة، أو تبدأ من جديد بترتيب جديد.</p>' +
+           '<div class="row"><button class="go" type="button" id="resumeGo">شوف النتيجة</button>' +
+           '<button class="reset" type="button" id="resumeReset">ابدأ من جديد</button></div>';
+  } else {
+    html = '<p class="big">كمّل من سؤال ' + n + '</p>' +
+           '<p class="sub">جاوبت ' + st.answeredCount + ' من ' + TOTAL + ' · صح ' + st.ok + ' · غلط ' + st.no + '</p>' +
+           '<div class="row"><button class="go" type="button" id="resumeGo">يلا نكمّل</button>' +
+           '<button class="reset" type="button" id="resumeReset">ابدأ من جديد</button></div>';
+  }
+  card.innerHTML = html;
+  card.classList.remove('hidden');
+  $('quiz').classList.add('hidden');
+  $('end').classList.add('hidden');
+  $('jumpWrap').classList.add('hidden');
+  document.querySelector('.bottombar').classList.add('hidden');
+
+  $('cNum').textContent = n;
+  $('cTot').textContent = TOTAL;
+  $('cOk').textContent = st.ok;
+  $('cNo').textContent = st.no;
+  $('barFill').style.width = (S.done ? 100 : (resumePos() / TOTAL * 100)) + '%';
+
+  $('resumeGo').addEventListener('click', () => {
+    if(S.done){ showEnd(); }
+    else { S.idx = resumePos(); save(); showQuiz(); render(); updateGrid(); window.scrollTo({top:0, behavior:'instant'}); }
+  });
+  $('resumeReset').addEventListener('click', restart);
 }
 
 function render(){
-  answered = false;
-  const q = QUESTIONS[order[idx]];
+  const q = QUESTIONS[S.order[S.idx]];
+  const st = stats();
   $('chip').textContent = LABELS[q.s] || '';
-  $('cNum').textContent = idx + 1;
-  $('cOk').textContent = okCount;
-  $('cNo').textContent = noCount;
-  $('barFill').style.width = (idx / QUESTIONS.length * 100) + '%';
+  $('cNum').textContent = S.idx + 1;
+  $('cTot').textContent = TOTAL;
+  $('cOk').textContent = st.ok;
+  $('cNo').textContent = st.no;
+  $('barFill').style.width = ((S.idx + (S.ans[S.idx] != null ? 1 : 0)) / TOTAL * 100) + '%';
   $('qText').textContent = q.q;
 
   if(q.p && PASSAGES[q.p]){
@@ -213,80 +354,118 @@ function render(){
 
   const box = $('opts');
   box.innerHTML = '';
-  const keys = ['A','B','C','D','E'];
+  const btns = [];
   q.o.forEach((text, i) => {
     const b = document.createElement('button');
     b.className = 'opt';
     b.type = 'button';
-    b.innerHTML = '<span class="k">' + keys[i] + '</span><span class="tx"></span>';
+    b.innerHTML = '<span class="k">' + KEYS[i] + '</span><span class="tx"></span>';
     b.querySelector('.tx').textContent = text;
     b.addEventListener('click', () => pick(i));
     box.appendChild(b);
+    btns.push(b);
   });
 
-  $('fb').classList.add('hidden');
-  $('fb').className = 'feedback hidden';
-  $('nextBtn').disabled = true;
-  $('nextBtn').textContent = (idx === QUESTIONS.length - 1) ? 'شوف النتيجة' : 'السؤال اللي بعده';
-  $('hint').classList.remove('hidden');
+  const savedPick = S.ans[S.idx];
+  if(savedPick != null){
+    paintAnswer(btns, q, savedPick);
+  } else {
+    $('fb').classList.add('hidden');
+    $('fb').className = 'feedback hidden';
+    $('nextBtn').disabled = true;
+    $('hint').classList.remove('hidden');
+  }
+  $('nextBtn').textContent = (S.idx === TOTAL - 1) ? 'شوف النتيجة' : 'السؤال اللي بعده';
+  $('nextBtn').dataset.restart = '';
+  updateGrid();
 }
 
-function pick(i){
-  if(answered) return;
-  answered = true;
-  const q = QUESTIONS[order[idx]];
-  const btns = Array.from($('opts').children);
+function paintAnswer(btns, q, picked, doScroll){
   const right = q.a;
   btns.forEach((b, k) => {
     b.disabled = true;
     if(k === right) b.classList.add('correct');
-    else if(k === i) b.classList.add('wrong');
+    else if(k === picked) b.classList.add('wrong');
     else b.classList.add('dim');
   });
-
-  const isOk = (i === right);
-  if(isOk) okCount++; else { noCount++; wrongList.push(q); }
-  $('cOk').textContent = okCount;
-  $('cNo').textContent = noCount;
-
+  const isOk = (picked === right);
   const fb = $('fb');
   fb.classList.remove('hidden');
-  fb.classList.add(isOk ? 'ok' : 'bad');
+  fb.className = 'feedback ' + (isOk ? 'ok' : 'bad');
   $('verdict').textContent = isOk ? '✓ إجابة صح' : '✗ إجابة غلط';
   $('answerline').innerHTML = 'الإجابة الصح: <span></span>';
   $('answerline').querySelector('span').textContent = q.o[right];
   $('explain').innerHTML = rich(q.e);
   $('nextBtn').disabled = false;
   $('hint').classList.add('hidden');
-  $('barFill').style.width = ((idx + 1) / QUESTIONS.length * 100) + '%';
+  $('barFill').style.width = ((S.idx + 1) / TOTAL * 100) + '%';
+  if(doScroll){ setTimeout(() => { fb.scrollIntoView({behavior:'smooth', block:'nearest'}); }, 60); }
+}
+
+function pick(i){
+  if(S.ans[S.idx] != null) return;
+  S.ans[S.idx] = i;
+  save();
+  render();
+  const fb = $('fb');
   setTimeout(() => { fb.scrollIntoView({behavior:'smooth', block:'nearest'}); }, 60);
 }
 
 function next(){
-  if(!answered) return;
-  if(idx === QUESTIONS.length - 1){ finish(); return; }
-  idx++;
+  if(S.ans[S.idx] == null) return;
+  if(S.idx === TOTAL - 1){ finish(); return; }
+  S.idx++;
+  save();
   render();
   window.scrollTo({top:0, behavior:'smooth'});
 }
 
+function jumpTo(n){
+  n = Math.round(Number(n));
+  if(!Number.isFinite(n) || n < 1) return;
+  n = Math.min(TOTAL, n);
+  S.idx = n - 1;
+  S.done = false;
+  save();
+  showQuiz();
+  render();
+  $('jumpNum').value = '';
+  $('gridBox').classList.add('hidden');
+  $('gridBtn').textContent = 'كل الأسئلة';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
 function finish(){
+  S.done = true;
+  save();
+  showEnd();
+}
+
+function showEnd(){
   $('barFill').style.width = '100%';
   $('quiz').classList.add('hidden');
   $('end').classList.remove('hidden');
-  const total = QUESTIONS.length;
-  const pct = Math.round(okCount / total * 100);
-  $('finalScore').innerHTML = okCount + '<small>/' + total + '</small>';
+  $('resume').classList.add('hidden');
+  $('jumpWrap').classList.remove('hidden');
+  document.querySelector('.bottombar').classList.remove('hidden');
+
+  const st = stats();
+  const pct = Math.round(st.ok / TOTAL * 100);
+  $('cNum').textContent = TOTAL;
+  $('cTot').textContent = TOTAL;
+  $('cOk').textContent = st.ok;
+  $('cNo').textContent = st.no;
+  $('finalScore').innerHTML = st.ok + '<small>/' + TOTAL + '</small>';
   let msg;
-  if(pct >= 90) msg = 'ممتاز! <b>' + pct + '%</b> — انت جاهز للامتحان، راجع بس الأسئلة الغلط.';
-  else if(pct >= 75) msg = 'حلو أوي — <b>' + pct + '%</b>. راجع الغلط ده كويس وهتوصل.';
-  else if(pct >= 50) msg = '<b>' + pct + '%</b> — نص الطريق. اقرا الشرح تحت لكل سؤال غلط، وجرب تاني.';
-  else msg = '<b>' + pct + '%</b> — محتاج مراجعة. اقرا القطع تاني والشرح، وبعدين اضغط «ابدأ من جديد».';
+  if(pct >= 90) msg = 'ممتاز! ' + pct + '% — انت جاهز للامتحان، راجع بس الأسئلة الغلط.';
+  else if(pct >= 75) msg = 'حلو أوي — ' + pct + '%. راجع الغلط ده كويس وهتوصل.';
+  else if(pct >= 50) msg = ' ' + pct + '% — نص الطريق. اقرا الشرح تحت لكل سؤال غلط، وجرب تاني.';
+  else msg = ' ' + pct + '% — محتاج مراجعة. اقرا القطع تاني والشرح، وبعدين اضغط «ابدأ من جديد».';
   $('finalMsg').innerHTML = msg;
 
   const wrap = $('wrongWrap');
   wrap.innerHTML = '';
-  if(wrongList.length === 0){
+  if(st.wrong.length === 0){
     const p = document.createElement('p');
     p.className = 'endmsg';
     p.style.textAlign = 'center';
@@ -295,13 +474,14 @@ function finish(){
   } else {
     const h = document.createElement('div');
     h.className = 'wronghead';
-    h.textContent = 'الأسئلة اللي غلطت فيها (' + wrongList.length + ')';
+    h.textContent = 'الأسئلة اللي غلطت فيها (' + st.wrong.length + ')';
     wrap.appendChild(h);
-    wrongList.forEach((q, n) => {
+    st.wrong.forEach((item, n) => {
+      const q = item.q;
       const d = document.createElement('div');
       d.className = 'wq';
       const nEl = document.createElement('p'); nEl.className = 'n';
-      nEl.textContent = (n + 1) + ' · ' + (LABELS[q.s] || '');
+      nEl.textContent = (n + 1) + ' · سؤال ' + (item.pos + 1) + ' · ' + (LABELS[q.s] || '');
       const qEl = document.createElement('p'); qEl.className = 'qt'; qEl.textContent = q.q;
       const aEl = document.createElement('p'); aEl.className = 'ra';
       aEl.innerHTML = 'الصح: <span></span>';
@@ -314,19 +494,104 @@ function finish(){
   $('nextBtn').textContent = 'ابدأ من جديد (ترتيب جديد)';
   $('nextBtn').disabled = false;
   $('nextBtn').dataset.restart = '1';
+  updateGrid();
   window.scrollTo({top:0, behavior:'smooth'});
 }
 
+function restart(){
+  clearSaved();
+  S = freshState();
+  $('gridBox').classList.add('hidden');
+  $('gridBtn').textContent = 'كل الأسئلة';
+  $('jumpNum').value = '';
+  showQuiz();
+  render();
+  window.scrollTo({top:0, behavior:'instant'});
+}
+
+/* ---------- question grid ---------- */
+function buildGrid(){
+  const g = $('grid');
+  g.innerHTML = '';
+  for(let i=0;i<TOTAL;i++){
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = i + 1;
+    b.addEventListener('click', () => jumpTo(i + 1));
+    g.appendChild(b);
+  }
+}
+function updateGrid(){
+  const g = $('grid');
+  if(!g || !S) return;
+  const marks = {};
+  Object.keys(S.ans).forEach(k => {
+    const pos = +k;
+    marks[pos] = (S.ans[k] === QUESTIONS[S.order[pos]].a) ? 'ok' : 'bad';
+  });
+  Array.from(g.children).forEach((b, i) => {
+    let cls = marks[i] || '';
+    if(i === S.idx && !S.done) cls = (cls ? cls + ' ' : '') + 'cur';
+    b.className = cls;
+  });
+}
+
+/* ---------- wiring ---------- */
 $('nextBtn').addEventListener('click', () => {
   if($('nextBtn').dataset.restart === '1'){
     $('nextBtn').dataset.restart = '';
-    start();
+    restart();
   } else {
     next();
   }
 });
 
-start();
+$('jumpBtn').addEventListener('click', () => {
+  const v = $('jumpNum').value;
+  if(v === '' || v == null) return;
+  jumpTo(v);
+});
+$('jumpNum').addEventListener('keydown', e => {
+  if(e.key === 'Enter'){ e.preventDefault(); $('jumpBtn').click(); }
+});
+$('gridBtn').addEventListener('click', () => {
+  const box = $('gridBox');
+  const open = !box.classList.contains('hidden');
+  if(open){ box.classList.add('hidden'); $('gridBtn').textContent = 'كل الأسئلة'; }
+  else { box.classList.remove('hidden'); $('gridBtn').textContent = 'اقفل القائمة'; updateGrid(); box.scrollIntoView({behavior:'smooth', block:'nearest'}); }
+});
+
+$('bar').addEventListener('click', e => {
+  if(!S) return;
+  const bar = e.currentTarget;
+  const r = bar.getBoundingClientRect();
+  if(!r.width) return;
+  const rtl = getComputedStyle(bar).direction === 'rtl';
+  const ratio = rtl ? (r.right - e.clientX) / r.width : (e.clientX - r.left) / r.width;
+  const n = Math.min(TOTAL, Math.max(1, Math.ceil(ratio * TOTAL)));
+  jumpTo(n);
+});
+
+window.addEventListener('pagehide', save);
+document.addEventListener('visibilitychange', () => { if(document.hidden) save(); });
+
+/* ---------- boot ---------- */
+function boot(){
+  $('cTot').textContent = TOTAL;
+  $('jumpNum').max = TOTAL;
+  buildGrid();
+  const saved = loadSaved();
+  S = saved || freshState();
+  if(saved && hasProgress()){
+    showResume();
+  } else {
+    save();
+    showQuiz();
+    render();
+  }
+  updateGrid();
+}
+boot();
 </script>
 </body>
 </html>
