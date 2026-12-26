@@ -33,6 +33,8 @@
   .bar{max-width:560px; margin:8px auto 0; height:8px; background:#dbe3dd; border-radius:99px; overflow:hidden}
   .bar > i{display:block; height:100%; width:0%; background:var(--accent); border-radius:99px; transition:width .25s ease}
   main{max-width:560px; margin:0 auto; padding:14px}
+  #quiz{display:flex; flex-direction:column; min-height:calc(100vh - 210px)}
+  #quiz > .card{flex:1 1 auto}
   .chip{
     display:inline-block; font-size:12px; font-weight:700; color:var(--accent);
     background:var(--accent-soft); border-radius:99px; padding:4px 12px; margin-bottom:10px;
@@ -169,6 +171,11 @@ const LABELS = {"g": "قواعد ومفردات", "brain": "قطعة 1 · The Hu
 const $ = id => document.getElementById(id);
 let order = [], idx = 0, okCount = 0, noCount = 0, answered = false, wrongList = [];
 
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function rich(s){
+  return esc(s).replace(/[A-Za-z][A-Za-z0-9'\u2019\-\.\/ ]*/g, m => '<bdi dir="ltr">' + m + '</bdi>');
+}
+
 function shuffle(a){
   for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
   return a;
@@ -248,9 +255,10 @@ function pick(i){
   $('verdict').textContent = isOk ? '✓ إجابة صح' : '✗ إجابة غلط';
   $('answerline').innerHTML = 'الإجابة الصح: <span></span>';
   $('answerline').querySelector('span').textContent = q.o[right];
-  $('explain').textContent = q.e;
+  $('explain').innerHTML = rich(q.e);
   $('nextBtn').disabled = false;
   $('hint').classList.add('hidden');
+  $('barFill').style.width = ((idx + 1) / QUESTIONS.length * 100) + '%';
   setTimeout(() => { fb.scrollIntoView({behavior:'smooth', block:'nearest'}); }, 60);
 }
 
@@ -298,7 +306,7 @@ function finish(){
       const aEl = document.createElement('p'); aEl.className = 'ra';
       aEl.innerHTML = 'الصح: <span></span>';
       aEl.querySelector('span').textContent = q.o[q.a];
-      const eEl = document.createElement('p'); eEl.className = 'ex'; eEl.textContent = q.e;
+      const eEl = document.createElement('p'); eEl.className = 'ex'; eEl.innerHTML = rich(q.e);
       d.appendChild(nEl); d.appendChild(qEl); d.appendChild(aEl); d.appendChild(eEl);
       wrap.appendChild(d);
     });
