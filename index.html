@@ -1,597 +1,502 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<!doctype html>
+<html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f766e">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<meta name="author" content="Mohamed Reda" />
+<meta name="creator" content="Mohamed Reda" />
 <title>مراجعة EL111 — كويز المستوى الرابع</title>
-<style>
-  :root{
-    --bg:#eef2ef; --card:#ffffff; --ink:#0f172a; --muted:#5b6b63;
-    --accent:#0f766e; --accent-soft:#e6f2f0;
-    --ok:#15803d; --ok-soft:#e9f9ef; --bad:#b91c1c; --bad-soft:#fdecec;
-    --line:#dbe3dd;
-  }
-  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
-  html,body{margin:0; padding:0}
-  body{
-    background:var(--bg); color:var(--ink);
-    font-family:"Segoe UI","Noto Naskh Arabic","Geeza Pro",Tahoma,Arial,sans-serif;
-    font-size:16px; line-height:1.6;
-    padding-bottom:104px;
-  }
-  header{
-    position:sticky; top:0; z-index:20;
-    background:rgba(238,242,239,.94); backdrop-filter:blur(8px);
-    border-bottom:1px solid var(--line);
-    padding:10px 14px 8px;
-  }
-  .toprow{display:flex; align-items:center; justify-content:space-between; gap:10px; max-width:560px; margin:0 auto}
-  .brand{font-weight:700; font-size:15px; color:var(--accent)}
-  .counters{display:flex; gap:8px; font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums}
-  .counters b{color:var(--ink)}
-  .bar{max-width:560px; margin:8px auto 0; height:8px; background:#dbe3dd; border-radius:99px; overflow:hidden}
-  .bar > i{display:block; height:100%; width:0%; background:var(--accent); border-radius:99px; transition:width .25s ease}
-  main{max-width:560px; margin:0 auto; padding:14px}
-  #quiz{display:flex; flex-direction:column; min-height:calc(100vh - 210px)}
-  #quiz > .card{flex:1 1 auto}
-  .chip{
-    display:inline-block; font-size:12px; font-weight:700; color:var(--accent);
-    background:var(--accent-soft); border-radius:99px; padding:4px 12px; margin-bottom:10px;
-  }
-  .card{background:var(--card); border:1px solid var(--line); border-radius:20px; padding:16px}
-  .qtext{
-    direction:ltr; text-align:left; unicode-bidi:isolate;
-    font-size:17.5px; font-weight:600; line-height:1.55; margin:0 0 14px;
-    font-family:"Segoe UI",Roboto,Arial,sans-serif;
-  }
-  .options{display:flex; flex-direction:column; gap:10px}
-  .opt{
-    display:flex; align-items:flex-start; gap:10px; width:100%;
-    text-align:left; direction:ltr; unicode-bidi:isolate;
-    font-family:"Segoe UI",Roboto,Arial,sans-serif;
-    font-size:16px; line-height:1.45; color:var(--ink);
-    background:#fff; border:1.5px solid var(--line); border-radius:14px;
-    padding:12px 13px; cursor:pointer; transition:transform .06s ease, border-color .15s, background .15s;
-  }
-  .opt:active{transform:scale(.99)}
-  .opt .k{
-    flex:0 0 26px; height:26px; border-radius:50%; background:var(--accent-soft); color:var(--accent);
-    display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700;
-    font-family:"Segoe UI",Arial,sans-serif;
-  }
-  .opt.correct{border-color:var(--ok); background:var(--ok-soft)}
-  .opt.correct .k{background:var(--ok); color:#fff}
-  .opt.wrong{border-color:var(--bad); background:var(--bad-soft)}
-  .opt.wrong .k{background:var(--bad); color:#fff}
-  .opt[disabled]{cursor:default; opacity:1}
-  .opt.dim{opacity:.55}
-  .feedback{margin-top:14px; border-radius:16px; padding:12px 14px; border:1px solid var(--line); background:#f8faf9}
-  .feedback.ok{border-color:#bbe3c8; background:var(--ok-soft)}
-  .feedback.bad{border-color:#f3c6c6; background:var(--bad-soft)}
-  .verdict{font-weight:800; font-size:15px; margin:0 0 4px}
-  .feedback.ok .verdict{color:var(--ok)}
-  .feedback.bad .verdict{color:var(--bad)}
-  .answerline{font-size:14px; margin:0 0 8px; color:#334155}
-  .answerline span{direction:ltr; unicode-bidi:isolate; font-weight:700; font-family:"Segoe UI",Arial,sans-serif}
-  .explain{margin:0; font-size:15px; line-height:1.75}
-  details.passage{margin:0 0 12px; background:#fff; border:1px solid var(--line); border-radius:16px; padding:0 14px}
-  details.passage > summary{
-    cursor:pointer; list-style:none; padding:12px 0; font-weight:700; font-size:14px; color:var(--accent);
-  }
-  details.passage > summary::-webkit-details-marker{display:none}
-  details.passage > summary::before{content:"▾ "; font-weight:700}
-  details.passage:not([open]) > summary::before{content:"▸ "}
-  .ptitle{direction:ltr; text-align:left; font-weight:700; font-size:14px; margin:0 0 6px}
-  .ptext{
-    direction:ltr; text-align:left; unicode-bidi:isolate;
-    font-family:"Segoe UI",Roboto,Arial,sans-serif;
-    font-size:14px; line-height:1.62; max-height:42vh; overflow:auto;
-    padding:0 0 14px; margin:0; white-space:pre-wrap; color:#1f2a37;
-  }
-  .bottombar{
-    position:fixed; inset:auto 0 0 0; z-index:30;
-    background:linear-gradient(to top, var(--bg) 72%, rgba(238,242,239,0));
-    padding:10px 14px calc(12px + env(safe-area-inset-bottom));
-  }
-  .bottombar .inner{max-width:560px; margin:0 auto}
-  button.primary{
-    width:100%; border:0; border-radius:16px; padding:15px 18px;
-    background:var(--accent); color:#fff; font-size:16.5px; font-weight:800; font-family:inherit;
-    box-shadow:0 6px 18px rgba(15,118,110,.25); cursor:pointer;
-  }
-  button.primary[disabled]{opacity:.45; box-shadow:none}
-  button.ghost{
-    width:100%; border:1.5px solid var(--accent); background:#fff; color:var(--accent);
-    border-radius:16px; padding:14px 18px; font-size:16px; font-weight:800; font-family:inherit; cursor:pointer;
-  }
-  .endcard{text-align:center}
-  .score{font-size:46px; font-weight:900; color:var(--accent); line-height:1.1; font-variant-numeric:tabular-nums}
-  .score small{font-size:18px; color:var(--muted); font-weight:700}
-  .endmsg{font-size:15.5px; margin:10px 0 4px}
-  .endmsg b{color:var(--accent)}
-  .wronghead{margin:22px 0 8px; font-size:15px; font-weight:800; text-align:right}
-  .wq{background:#fff; border:1px solid var(--line); border-radius:14px; padding:12px; margin-bottom:10px; text-align:right}
-  .wq .n{font-size:12px; color:var(--muted); font-weight:700; margin:0 0 4px}
-  .wq .qt{direction:ltr; text-align:left; unicode-bidi:isolate; font-size:14.5px; font-weight:600; margin:0 0 8px; font-family:"Segoe UI",Arial,sans-serif}
-  .wq .ra{font-size:13.5px; color:var(--ok); margin:0 0 4px}
-  .wq .ra span{direction:ltr; unicode-bidi:isolate; font-family:"Segoe UI",Arial,sans-serif; font-weight:700}
-  .wq .ex{font-size:13.5px; color:var(--muted); margin:0; line-height:1.65}
-  .hidden{display:none !important}
-  .hint{font-size:13px; color:var(--muted); text-align:center; margin:10px 0 0}
-  /* ---- progress, resume and jump ---- */
-  .bar{cursor:pointer; touch-action:manipulation}
-  .jumpbar{display:flex; gap:8px; align-items:center; margin:0 0 10px}
-  .jumpbar input{
-    flex:1 1 auto; min-width:0; border:1.5px solid var(--line); background:#fff; color:var(--ink);
-    border-radius:12px; padding:10px 12px; font-family:inherit; font-size:15px; font-weight:700;
-    text-align:center; font-variant-numeric:tabular-nums; -moz-appearance:textfield;
-  }
-  .jumpbar input::-webkit-outer-spin-button,
-  .jumpbar input::-webkit-inner-spin-button{-webkit-appearance:none; margin:0}
-  .jumpbar input::placeholder{font-weight:600; color:var(--muted)}
-  .jumpbar button{
-    flex:0 0 auto; border:1.5px solid var(--accent); background:#fff; color:var(--accent);
-    border-radius:12px; padding:10px 14px; font-family:inherit; font-size:14px; font-weight:800;
-    cursor:pointer; white-space:nowrap;
-  }
-  .jumpbar button.solid{background:var(--accent); color:#fff}
-  .gridbox{
-    background:#fff; border:1px solid var(--line); border-radius:16px; padding:10px; margin:0 0 12px;
-  }
-  .gridhead{font-size:13px; font-weight:800; color:var(--muted); margin:0 0 8px; text-align:right}
-  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(40px,1fr)); gap:7px; max-height:40vh; overflow:auto}
-  .grid button{
-    border:1.5px solid var(--line); background:#fff; color:var(--muted); border-radius:10px;
-    padding:8px 0; font-family:inherit; font-size:13px; font-weight:800; cursor:pointer;
-    font-variant-numeric:tabular-nums;
-  }
-  .grid button.ok{background:var(--ok-soft); border-color:#bbe3c8; color:var(--ok)}
-  .grid button.bad{background:var(--bad-soft); border-color:#f3c6c6; color:var(--bad)}
-  .grid button.cur{border-color:var(--accent); color:var(--accent); box-shadow:inset 0 0 0 2px var(--accent-soft)}
-  .resume{background:#fff; border:1px solid var(--line); border-radius:20px; padding:18px 16px; text-align:center}
-  .resume .big{font-size:20px; font-weight:900; color:var(--accent); margin:0 0 6px; font-variant-numeric:tabular-nums}
-  .resume .sub{font-size:14px; color:var(--muted); margin:0 0 14px; line-height:1.7}
-  .resume .row{display:flex; flex-direction:column; gap:10px}
-  .resume .row button{border-radius:14px; padding:13px 16px; font-size:15.5px; font-weight:800; font-family:inherit; cursor:pointer}
-  .resume .go{background:var(--accent); color:#fff; border:0; box-shadow:0 6px 18px rgba(15,118,110,.22)}
-  .resume .reset{background:#fff; color:var(--bad); border:1.5px solid #f3c6c6}
+<style>html, body, #root { margin: 0; min-height: 100%; }
+body { background: var(--ds-page); }
+* { -webkit-tap-highlight-color: transparent; }
+
+.el112-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.el112-brand { font-weight: 800; font-size: 15px; color: #0f766e; }
+.el112-by { display: flex; align-items: center; gap: 6px; margin-top: 3px; font-size: 11px; font-weight: 600; color: #5b6b63; }
+.el112-mr { display: inline-flex; align-items: center; justify-content: center; width: 17px; height: 17px; border-radius: 99px; background: linear-gradient(135deg, #0f766e, #14b8a6); color: #fff; font-size: 8px; font-weight: 800; letter-spacing: .2px; flex: 0 0 auto; line-height: 1; }
+.el112-by b { color: #0f766e; font-weight: 800; }
+.el112-by a { color: inherit; text-decoration: none; display: inline-flex; align-items: center; gap: 3px; }
+.el112-by a:hover b { text-decoration: underline; }
+.el112-ext { color: #0f766e; font-size: 10px; font-weight: 800; line-height: 1; }
+.el112-count { display: flex; gap: 10px; font-size: 12.5px; color: #5b6b63; font-variant-numeric: tabular-nums; }
+.el112-count b { color: #0f172a; }
+.el112-bar { height: 7px; background: #dbe3dd; border-radius: 99px; overflow: hidden; margin: 8px 0 10px; }
+.el112-bar > i { display: block; height: 100%; background: #0f766e; border-radius: 99px; transition: width .25s; }
+.el112-chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 12px; }
+.el112-cbtn { flex: 0 0 auto; border: 1px solid #dbe3dd; background: #fff; color: #5b6b63; border-radius: 99px; padding: 6px 12px; font-size: 12.5px; font-weight: 700; font-family: inherit; cursor: pointer; }
+.el112-cbtn.on { background: #0f766e; border-color: #0f766e; color: #fff; }
+
+.el112-card { background: #fff; border: 1px solid #dbe3dd; border-radius: 16px; padding: 14px; margin-bottom: 12px; }
+.el112-chip { display: inline-block; font-size: 11.5px; font-weight: 700; color: #0f766e; background: #e6f2f0; border-radius: 99px; padding: 3px 11px; margin-bottom: 9px; }
+.el112-h2 { direction: ltr; text-align: left; font-family: "Segoe UI", Arial, sans-serif; font-size: 19px; margin: 0 0 2px; }
+.el112-sub { font-size: 13px; color: #5b6b63; margin: 0 0 12px; }
+
+.el112-q { direction: ltr; text-align: left; font-family: "Segoe UI", Roboto, Arial, sans-serif; font-size: 16.5px; font-weight: 600; line-height: 1.6; margin-bottom: 12px; }
+.el112-passage { direction: ltr; text-align: left; font-family: "Segoe UI", Roboto, Arial, sans-serif; font-size: 16px; line-height: 1.85; color: #1f2937; }
+.el112-passage p { margin: 0 0 12px; }
+
+.el112-w { font: inherit; color: inherit; background: none; border: 0; border-bottom: 1px dotted #cfe0dc; padding: 0 1px; cursor: pointer; }
+.el112-w:active { background: #d9efec; }
+.el112-pop { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 6px 0 0; padding: 7px 10px; background: #e6f2f0; border: 1px solid #b7d6cf; border-radius: 12px; font-size: 13.5px; vertical-align: middle; }
+.el112-pop b { direction: ltr; font-family: "Segoe UI", Arial, sans-serif; color: #0f766e; }
+.el112-pop a { color: #0f766e; font-size: 12.5px; }
+.el112-pop-ltr { flex-direction: column; align-items: stretch; }
+.el112-row { display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px solid #d5e7e2; padding: 3px 0; }
+.el112-x { margin-inline-start: auto; border: 0; background: #0f766e; color: #fff; width: 26px; height: 26px; border-radius: 50%; font-size: 15px; line-height: 1; cursor: pointer; }
+
+.el112-opts { display: flex; flex-direction: column; gap: 9px; }
+.el112-opt { display: flex; align-items: stretch; gap: 7px; }
+.el112-sel { flex: 1; display: flex; align-items: flex-start; gap: 10px; text-align: left; direction: ltr; font-family: "Segoe UI", Roboto, Arial, sans-serif; font-size: 15.5px; line-height: 1.45; color: #0f172a; background: #fff; border: 1.5px solid #dbe3dd; border-radius: 13px; padding: 11px 12px; cursor: pointer; }
+.el112-k { flex: 0 0 25px; height: 25px; border-radius: 50%; background: #e6f2f0; color: #0f766e; display: flex; align-items: center; justify-content: center; font-size: 12.5px; font-weight: 800; }
+.el112-opt.is-ok .el112-sel { background: #e9f9ef; border-color: #15803d; }
+.el112-opt.is-ok .el112-k { background: #15803d; color: #fff; }
+.el112-opt.is-bad .el112-sel { background: #fdecec; border-color: #b91c1c; }
+.el112-opt.is-bad .el112-k { background: #b91c1c; color: #fff; }
+.el112-opt.is-dim .el112-sel { opacity: .62; }
+.el112-ask { flex: 0 0 36px; border: 1px solid #dbe3dd; background: #f7faf8; color: #0f766e; border-radius: 11px; font-size: 15px; font-weight: 800; font-family: inherit; cursor: pointer; }
+.el112-fb { margin: 12px 0 0; border-radius: 12px; padding: 9px 12px; font-size: 14.5px; font-weight: 700; }
+.el112-fb.is-ok { background: #e9f9ef; color: #14532d; }
+.el112-fb.is-bad { background: #fdecec; color: #7f1d1d; }
+
+.el112-nav { display: flex; align-items: center; gap: 8px; }
+.el112-btn { flex: 1; border: 0; border-radius: 13px; padding: 12px 14px; font-size: 15px; font-weight: 700; font-family: inherit; background: #0f766e; color: #fff; cursor: pointer; }
+.el112-btn.ghost { background: #fff; color: #0f766e; border: 1.5px solid #dbe3dd; }
+.el112-btn.wide { width: 100%; margin-top: 8px; }
+.el112-btn:disabled { opacity: .4; }
+.el112-mid { flex: 0 0 auto; font-size: 12px; color: #5b6b63; min-width: 56px; text-align: center; }
+
+.el112-glab { font-size: 12px; font-weight: 800; color: #5b6b63; margin: 10px 0 0; direction: ltr; text-align: left; }
+.el112-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; margin-top: 6px; }
+.el112-gb { border: 1px solid #dbe3dd; background: #fff; border-radius: 10px; padding: 9px 0; font-size: 13px; font-weight: 700; font-family: inherit; color: #5b6b63; cursor: pointer; }
+.el112-gb.ok { background: #e9f9ef; border-color: #bbe8c9; color: #166534; }
+.el112-gb.bad { background: #fdecec; border-color: #f5c2c2; color: #991b1b; }
+.el112-gb.cur { outline: 2px solid #0f766e; color: #0f766e; }
+
+.el112-p { direction: ltr; text-align: left; font-family: "Segoe UI", Arial, sans-serif; font-size: 15px; line-height: 1.6; margin: 4px 0 0; }
+.el112-tmpl { background: #f4f8f6; border: 1px dashed #b7d6cf; border-radius: 13px; padding: 11px 12px; font-size: 13.5px; line-height: 1.8; color: #14532d; }
+.el112-tmpl code { direction: ltr; display: block; text-align: left; font-family: "Segoe UI", Arial, sans-serif; font-size: 13px; background: #fff; border-radius: 8px; padding: 7px 9px; margin: 6px 0; color: #0f172a; }
+.el112-hint { background: #fdf3e3; color: #7c2d12; border-radius: 11px; padding: 9px 11px; font-size: 13.5px; }
+.el112-foot { font-size: 11.5px; color: #8b9a93; margin: 10px 0 0; min-height: 14px; }
+
+:root { --ds-page: #f4efec; }
+html, body { background: #f4efec; }
+body { font-family: "Segoe UI", Roboto, Arial, sans-serif; margin: 0; color: #0f172a; }
+.el112-wrap { max-width: 680px; margin: 0 auto; padding: 14px 12px 44px; }
+.el112-card { box-shadow: 0 1px 2px rgba(15, 23, 42, .05); }
+.el112-passage p:last-child { margin-bottom: 0; }
+.el112-exp { margin: 10px 0 0; background: #eef6f4; border: 1px solid #cfe4de; border-radius: 12px; padding: 10px 12px; font-size: 13.5px; line-height: 1.85; color: #14532d; direction: rtl; text-align: right; }
+.el112-exp b { color: #0f766e; }
+
+.el112-pbox { border: 1px solid #cfe4de; background: #f8fbfa; border-radius: 14px; margin: 4px 0 12px; overflow: hidden; }
+.el112-phead { display: flex; align-items: center; gap: 8px; padding: 7px 10px; background: #eaf4f1; }
+.el112-pcount { flex: 1; min-width: 0; font-size: 12px; font-weight: 800; color: #0f766e; }
+.el112-ptog { flex: 0 0 auto; border: 1px solid #b7d6cf; background: #fff; color: #0f766e; border-radius: 99px; padding: 4px 11px; font-size: 11.5px; font-weight: 800; font-family: inherit; cursor: pointer; }
+.el112-pjump { display: flex; gap: 5px; overflow-x: auto; padding: 7px 9px; background: #fff; border-bottom: 1px solid #e4efec; }
+.el112-jb { flex: 0 0 auto; min-width: 28px; border: 1px solid #cfe4de; background: #fff; color: #0f766e; border-radius: 8px; padding: 4px 8px; font-size: 11.5px; font-weight: 800; font-family: inherit; cursor: pointer; font-variant-numeric: tabular-nums; }
+.el112-jb:active { background: #d9efec; }
+.el112-pbody { padding: 2px 10px 8px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.el112-pbox { position: relative; }
+.el112-pbody.clip { max-height: 44vh; }
+.el112-pbody.clip .el112-ptx { font-size: 15px; line-height: 1.72; }
+.el112-fade { position: absolute; left: 1px; right: 1px; bottom: 1px; height: 30px; border-radius: 0 0 13px 13px; background: linear-gradient(rgba(248,251,250,0), #f8fbfa 70%); pointer-events: none; }
+.el112-par { display: flex; gap: 8px; padding: 7px 0; border-top: 1px dashed #e4efec; }
+.el112-par:first-child { border-top: 0; }
+.el112-pn { flex: 0 0 20px; height: 20px; border-radius: 6px; background: #e6f2f0; color: #0f766e; font-size: 10.5px; font-weight: 800; display: flex; align-items: center; justify-content: center; margin-top: 5px; font-variant-numeric: tabular-nums; }
+.el112-ptx { flex: 1; min-width: 0; }
+.el112-par.is-hit { background: #fff4c2; border-radius: 8px; box-shadow: 0 0 0 4px #fff4c2; }
+.el112-par.is-hit .el112-pn { background: #f6c945; color: #4a3608; }
+
+.el112-sum { background: #fff; border: 1px solid #cfe4de; border-radius: 12px; padding: 9px 12px; margin: 4px 0 10px; font-size: 13.5px; color: #14532d; text-align: right; }
+.el112-sum b { color: #0f766e; font-variant-numeric: tabular-nums; }
+.el112-wq { background: #fff; border: 1px solid #e4efec; border-radius: 12px; padding: 9px 11px; margin-bottom: 9px; }
+.el112-wqn { margin: 0 0 4px; font-size: 11.5px; font-weight: 800; color: #5b6b63; }
+.el112-wqq { margin: 0 0 4px; font-size: 14px; font-weight: 600; direction: ltr; text-align: left; font-family: "Segoe UI", Roboto, Arial, sans-serif; color: #0f172a; }
+.el112-wqa { margin: 0; font-size: 13px; color: #15803d; direction: ltr; text-align: left; font-family: "Segoe UI", Roboto, Arial, sans-serif; }
+.el112-wqa b { font-weight: 800; }
+.el112-opt { flex-wrap: wrap; }
+.el112-opt > .el112-pop { flex: 1 1 100%; margin: 6px 0 0; }
+.el112-pop-ltr .el112-row { justify-content: flex-start; gap: 10px; }
 </style>
 </head>
 <body>
-<header>
-  <div class="toprow">
-    <div class="brand">EL111 · مراجعة الفاينل</div>
-    <div class="counters"><span>سؤال <b id="cNum">1</b>/<b id="cTot">0</b></span><span>صح <b id="cOk">0</b></span><span>غلط <b id="cNo">0</b></span></div>
-  </div>
-  <div class="bar" id="bar" title="اضغط على الشريط تنقل"><i id="barFill"></i></div>
-</header>
-
-<main id="main">
-  <div id="resume" class="resume hidden"></div>
-
-  <div id="jumpWrap">
-    <div class="jumpbar">
-      <input id="jumpNum" type="number" inputmode="numeric" min="1" step="1" placeholder="روح لسؤال…" aria-label="روح لسؤال">
-      <button id="jumpBtn" class="solid" type="button">روح</button>
-      <button id="gridBtn" type="button">كل الأسئلة</button>
-    </div>
-    <div id="gridBox" class="gridbox hidden">
-      <p class="gridhead">اضغط على أي رقم تنقل له · أخضر = صح · أحمر = غلط</p>
-      <div id="grid" class="grid"></div>
-    </div>
-  </div>
-
-  <div id="quiz">
-    <div class="chip" id="chip"></div>
-    <details class="passage hidden" id="pBox">
-      <summary>اقرأ القطعة (English)</summary>
-      <p class="ptitle" id="pTitle"></p>
-      <div class="ptext" id="pText"></div>
-    </details>
-    <div class="card">
-      <p class="qtext" id="qText"></p>
-      <div class="options" id="opts"></div>
-      <div class="feedback hidden" id="fb">
-        <p class="verdict" id="verdict"></p>
-        <p class="answerline" id="answerline"></p>
-        <p class="explain" id="explain"></p>
-      </div>
-    </div>
-    <p class="hint" id="hint">اختار إجابة واحدة، وهتعرف صح ولا غلط فورًا.</p>
-  </div>
-
-  <div id="end" class="hidden">
-    <div class="card endcard">
-      <div class="score" id="finalScore">0<small>/0</small></div>
-      <p class="endmsg" id="finalMsg"></p>
-    </div>
-    <div id="wrongWrap"></div>
-  </div>
-</main>
-
-<div class="bottombar"><div class="inner">
-  <button class="primary" id="nextBtn" disabled>السؤال اللي بعده</button>
-</div></div>
-
+<div id="app"></div>
+<script>var DATA = {"SECTIONS":[{"id":"g","title":"قواعد ومفردات","sub":"","questions":[{"q":"When they go to Canada, they like walking …………. skiing.","opts":["In addition","As well as","As well","Also"],"ans":1},{"q":"If I …………. a millionaire, I would never work again","opts":["am","were","are","was"],"ans":1},{"q":"we look forward to seeing you again and to meeting your wife……","opts":["in addition","yet","as well","but"],"ans":2},{"q":"Did you………. that you would be late? Yes, I ………..so.","opts":["said/say","said/said","say/said","say/saying"],"ans":2},{"q":"We……….. the contract when I come back from my travel.","opts":["Are signing","Have signed","Will sign","Sign"],"ans":2},{"q":"Which question is grammatically correct?","opts":["Where did you eat?","What did you ate?","Why did you ate?","When does you eat?"],"ans":0},{"q":"everyone would stay working from home these days,…?","opts":["Wouldn't they","would he","would they"],"ans":0},{"q":"Let's ask at reception to see if they have your keys, someone………. found them.","opts":["Can't have","might have","couldn't have"],"ans":1},{"q":"You ………………. Get a job unless you have experience.","opts":["Should","Will not","Will","Would"],"ans":1},{"q":"The library is closed……………. Sundays.","opts":["At","On","For","In"],"ans":1},{"q":"Tom……….gone to brazil. He didn't have a passport","opts":["Couldn't have","must have","might have"],"ans":0},{"q":"If I ……… the problem to my sister, she will be happy to help me","opts":["Would explain","explained","explain"],"ans":2},{"q":"The police are conducting ongoing ……….. onto the man's death.","opts":["Detectives","Investigations","Observations"],"ans":1},{"q":"He got into the business on REPRODUCING cattle. The synonym (same meaning)","opts":["Demolishing","Breeding","Overcoming","Surviving"],"ans":1},{"q":"The train........... at 5PM.","opts":["Don't leave","Doesn't leave","Aren't leaving","Not leave"],"ans":1},{"q":"……………….this umbrella just in case. It looks as if it might rain.","opts":["Taken","Takes","Take","Taking"],"ans":2},{"q":"I can't remember my password? But I …………..written it in my notebook as sometimes I do that.","opts":["Couldn't have","Won't have","Will have","May have"],"ans":3},{"q":"Choose the correct answer for the question. 'does he study a lot?'","opts":["Yes, he doesn't","Yes, I do","Yes, he does","No, he does"],"ans":2},{"q":"If you go out with your friends tonight, I ……… the football match on TV","opts":["Watch","will watch","would watch"],"ans":1},{"q":"Change into passive: Laila sings classical songs every day.","opts":["Classical sings (by Laila) were sung every day","Now, classical songs were sung by Laila","Classical songs are sung by Laila every day","They say that laila sang classical songs every day"],"ans":2},{"q":"is youssef your brother? Choose the correct answer.","opts":["No, he is","yes, he is","no, ali is","yes, he isn't"],"ans":1},{"q":"The house isn't hard to find. It's the red one at the end. You ……………miss it!","opts":["May","Can't","Could","Can"],"ans":1},{"q":"my language has developed....I joined evening classes","opts":["For","since","yet","ago"],"ans":1},{"q":"I heard the explosion last night while I ….. tv","opts":["Were watching","was watching","watched"],"ans":1},{"q":"My birthday is………. the month of October","opts":["On","during","at","till"],"ans":1},{"q":"If I cared what people think, I ……………a very boring life.","opts":["Would have","Will have","Had","Would have had"],"ans":0},{"q":"Animals are not similar. ……… birds have lightweight bones","opts":["In addition","first of all","for instance","however"],"ans":2},{"q":"Angela ……. drive to work last week","opts":["Dosen't","didn't","isn't"],"ans":1},{"q":"Sara is a great writer, in her latest book, she has woven a strong ………………filled with lively anecdotes","opts":["Narrative","Narrator","Character","Climax"],"ans":0},{"q":"Blood pressure and heart rate should be ………….before the treatment offered to any patient","opts":["Observed","Measured","Experiment","Investigated"],"ans":1},{"q":"A ………………..is a flat case used for carrying papers and documents","opts":["Luggage","Wallet","Pocket","Briefcase"],"ans":3},{"q":"The city's …………………ballooned to over 10 million in just a decade.","opts":["Population","Innovation","Exploration","Migration"],"ans":0},{"q":"Which sentence is grammatically correct?","opts":["I might have dropped my phone.","I have might dropped my phone","I have might been dropped my phone","I might have been dropped my phone."],"ans":0},{"q":"………..they cancel the meeting if it snows?","opts":["Did","Do","Will","Would"],"ans":2},{"q":"Research …………………that people infected with covid-19 have experienced mild to moderate illness and can be cured.","opts":["Have shown","Has shown","Is showing","Show"],"ans":1},{"q":"Sara had a new collection of novels, …………?","opts":["Hadn't she","Had she","Didn't she","Did she"],"ans":0},{"q":"As usual, the cabin …………………of the plan must instruct everyone to remain seated while the plan is taking off or landing","opts":["Pilot","Cockpit","Crew","Character"],"ans":2},{"q":"The area in a plane, boat or racing car where the pilot or driver sits is known as …..","opts":["Hijack","Cockpit","Engine","Cabin"],"ans":1},{"q":"If I were you, I ………..sign the contract","opts":["Wouldn't","Won't","Wouldn't have","Will"],"ans":0},{"q":"Choose the correct comparative form of the adjective 'good'","opts":["Goodest","Most good","Better","Gooder"],"ans":2},{"q":"Quite often, most stories ……………happily","opts":["Have ended","End","Are ending","Will end"],"ans":1},{"q":"Your watch says a different time from mine. One of them …………….. be wrong.","opts":["Must","Might","Can't","Won't"],"ans":0},{"q":"Which sentence uses the definite article (the) correctly:","opts":["I enjoy reading the books every day","There is the mountain behind our house","My favorite food is the pizza","The earth orbits the sun"],"ans":3},{"q":"The book's powerful climax ……. the murder of fatima and her husband in a car accident","opts":["Is","were","will be","has"],"ans":0},{"q":"The bride in china, opposite to our traditions,… a black dress on her wedding","opts":["Wore","wears","is wearing","is going to wear"],"ans":1},{"q":"If it ….. tomorrow, will you stay indoors?","opts":["Rains","will rain","rained"],"ans":0},{"q":"The book….. by a famous writer in 1990","opts":["Is written","was written","wrote","writes"],"ans":1},{"q":"I don't like this place. Is there….. cafe around here we could go to?","opts":["Another","others","some","other"],"ans":0},{"q":"The concert ended……….midnight","opts":["On","in","at","within"],"ans":2},{"q":"Is TV watched in mondays? The mistake in the question is in….","opts":["Spelling","preposition","tense"],"ans":1},{"q":"In addition to …… books on justice","opts":["Read","reading","reads"],"ans":1},{"q":"I'm tired we……. for over an hour","opts":["Has walked","have walked","walk"],"ans":1},{"q":"It ………. (that) the project will last four years","opts":["Estimate","estimated","is estimated"],"ans":2},{"q":"As soon as the police arrived the attacker….. the scene","opts":["Flees","will flee","fled"],"ans":2},{"q":"The……. of the titanic shipwreck is still the most climatic moment in the movie","opts":["Character","scene","narrative"],"ans":1},{"q":"The ……. journey took longer than expected because our car broke down","opts":["Go","away","return","went"],"ans":2}]},{"id":"brain","title":"The Human Brain","sub":"القطعة الأولى","questions":[{"q":"1-Which sentence best describes the main idea of the passage?","opts":["Scientists have not been able to solve all the mysteries of the brain.","Our thinking, remembering, and communicating abilities originate in the brain,","Scientists now know the certain aspects of language are housed in different areas of the brain."],"ans":1},{"q":"2-Why are scientists still studying the brain?","opts":["To find which parts of the brain are responsible for different aspects of learning, memory and language","To understand the role each hemisphere plays","To understand how leaning happens"],"ans":2},{"q":"3- Playing tennis is a skill stored in the:","opts":["Long-term memory","Short-term memory","Left hemisphere"],"ans":0},{"q":"4-What is the function of Broca's area?","opts":["It deals with language production","It deals with language comprehension","It deals with connecting correct meanings to words"],"ans":0},{"q":"5- A person with a damage in Wernicke's area would have a problem in:","opts":["Language production","Speaking fluently","Sentence structure"],"ans":2},{"q":"6- The brain is a heavy organ.","opts":["TRUE","FALSE"],"ans":1},{"q":"7-Wernicke's area is related to our comprehension skills","opts":["TRUE","FALSE"],"ans":0},{"q":"8- Math is a function of the right hemisphere.","opts":["TRUE","FALSE"],"ans":1},{"q":"9- A patient with damage in the frontal lobe would have a problem in understanding language.","opts":["TRUE","FALSE"],"ans":1},{"q":"10- The brain is only made up of two hemispheres.","opts":["TRUE","FALSE"],"ans":0}],"paras":["The brain is the most complicated organ in our bodies. Our thinking, remembering, and communicating abilities. originate in this small mass. It is difficult to imagine that this small gray organ, which weighs less than 2.2 pounds (1 kilo), is so important, but scientists have shown that the human brain is the most complex organ of the body.","Scientists have not been able to solve all the mysteries of the brain. They still have not discovered exactly how learning takes place. However, they have made some progress. They have found that certain parts of the brain are responsible for different aspects of learning, memory, and language.","Recent studies indicate that the two halves of the brain - the right hemisphere and the left hemisphere - play extremely important roles in learning and communicating. The left hemisphere deals with rules, lists of information, and short-term memory. Short-term memory is what we use to remember a telephone number long enough to call someone after we look it up. In contrast, the right hemisphere deals with feelings, colors, and long-term memory. Long-term memory is what we use when we drive a car each day or remember how to get to work.","Scientists now know that certain aspects of language are housed in different areas of the brain. If these areas are damaged, language production and comprehension are affected. A person with damage in Broca's area, in the frontal lobe, can still understand language but has great difficulty producing it. A person with damage in Wernicke's area, in the temporal lobe, can speak easily and fluently, but cannot attach correct meanings to words or put them in correct order. As research continues, scientists will identify more connections between language and the brain in their search to understand what it is that makes us uniquely human."]},{"id":"chocolate","title":"Chocolate: A World Favorite","sub":"القطعة الثانية","questions":[{"q":"Hernan Cortes introduced chocolate to Europe.","opts":["True","False"],"ans":0},{"q":"Chocolate as we know it appeared around the year 1828.","opts":["True","False"],"ans":0},{"q":"The passage lists three reasons why chocolate is a world favorite.","opts":["True","False"],"ans":0},{"q":"The word [industry] means:","opts":["Business","Factory","Produce"],"ans":0},{"q":"The word [ceremonies] means:","opts":["Festivals","Occasions","Circumstances"],"ans":1},{"q":"Until the 16th century, the American people","opts":["Offered chocolate candy in marriages","Drank chocolate in different occasions","Used the chocolate as a decorative tree"],"ans":1},{"q":"Scientist believe chocolate lowers stress because","opts":["Chocolate contains phenylethylamine","Chocolate reminds people of the comfort they received from their mothers","Chocolate gives people quick energy"],"ans":0},{"q":"The pronoun [it] in paragraph 1 refers to:","opts":["Chocolate","Beans","Plant"],"ans":0}],"paras":["Chocolate, one of the most popular foods in the world, has a history as rich as its flavor. Chocolate comes from the beans of the cacao tree, a plant that has grown in the Americas for at least 4,000 years. As long ago as the twelfth century, Indian families drank chocolate at marriages and other ceremonies. However, chocolate was not known in Europe until 1528, when the Spanish explorer Hernan Cortés brought it to Spain.","Drinking chocolate soon became popular in Spain and quickly spread to the rest of Europe. Three hundred years later, a scientist in Holland learned how to make chocolate into candy. As the years passed, people in countries such as Belgium, Switzerland, and England began to make many kinds of chocolate candy. Today the making of chocolate is a multi-billion dollar industry.","There are many reasons why chocolate is so popular. People like its rich, delicious flavor. Some people think that chocolate is even better when combined with other ingredients, such as fruit and nuts. Also, candy makers can make chocolate into decorative shapes, from flowers and arts to animals, and even to huge statues that weigh as much as 220 pounds (100 kg).","In addition, eating chocolate has helpful physical effects. The sugar and fat in chocolate give people quick energy. This is why mountain climbers often carry chocolate them. For this same reason, people like to have a candy bar when they're feeling tired.","Eating chocolate has mental effects, too. Many people crave chocolate in times of stress or emotional upset. Some psychologists explain that people associate chocolate with the happy times of their childhoods. The taste of chocolate reminds them of the food and comfort they received from their mothers. However, physical scientists have developed another explanation. They say that one ingredient of chocolate, phenyl ethylamine, seems to lower stress.","There is no doubt that chocolate, with its unique physical and psychological effects and its unmatched flavor, is one of the world's favorite foods."]},{"id":"la","title":"Los Angeles","sub":"القطعة الثالثة","questions":[{"q":"Q1) What is the passage mainly about?","opts":["The growth of cities in the United States in the early 1900's","The development of the Southern California oil fields","Factors contributing to the growth of Los Angeles","Industry and city planning in Los Angeles"],"ans":2},{"q":"Q2) The author characterizes the growth of new large cities in the United States after 1900 as resulting primarily from:","opts":["new economic conditions","images of cities shown in movies","new agricultural techniques","a large migrant population"],"ans":0},{"q":"Q3) The phrase \"meteoric rise\" paragraph 2 is closest in meaning to:","opts":["came up fast","became famous","was controversial","was methodical"],"ans":0},{"q":"Q4) The word 'it' in paragraph 2 refers to:","opts":["Los Angeles","good life","Hollywood","agricultural potential"],"ans":2},{"q":"Q5) According to the passage, the most important factor in the development of agriculture around Los Angeles was the:","opts":["influx of \"new residents to agricultural areas near the city","construction of an aqueduct","expansion of transportation facilities","development of new connections to the city's natural harbor"],"ans":1},{"q":"Q6) It can be inferred from the passage that in 1930 the greatest number of people in the Los Angeles area were employed in:","opts":["farming","oil refining","automobile manufacturing","the motion picture industry"],"ans":2},{"q":"Q7) According to the passage, the Southern California oil fields were initially exploited due to:","opts":["the fuel requirements of Los Angeles' rail system","an increase in the use of gasoline engines in North America","a desire to put unproductive desert land to good use","innovative planning on the part of the city founders"],"ans":1},{"q":"Q8) The phrase \"apace with\" in paragraph 3 is closest in meaning to:","opts":["anew with","apart from","as fast as","at the middle of"],"ans":2},{"q":"Q9) The downtown business district did not grow along with the city","opts":["True","False"],"ans":0},{"q":"Q10) The natural harbor in the city helped to promote the film industry","opts":["True","False"],"ans":1}],"paras":["In 1900 the United States had only three cities with more than a million residents: New York, Chicago, and Philadelphia. By 1930, it had ten giant metropolises. The newer ones experienced remarkable growth, which reflected basic changes in the economy. The population of Los Angeles (114,000 in 1900) rose spectacularly in the early decades of the twentieth century, increasing a dramatic 1,400 percent from 1900 to 1930.","A number of circumstances contributed to the meteoric rise of Los Angeles. The agricultural potential of the area was enormous if water for irrigation could be found, and the city founders had the vision and dating to obtain it by constructing a 225-mile aqueduct, completed in 1913, to tap the water of the Owens River. The city had a superb natural harbor, as well as excellent rail connections. The climate made it possible to shoot motion pictures year-round; hence Hollywood. Hollywood not only supplied jobs; it disseminated an image of the good life in Southern California on screens all across the nation. The most important single industry powering the growth of Los Angeles, however, was directly linked to the automobile. The demand for petroleum to fuel gasoline engines led to the opening of the Southern California oil fields, and made Los Angeles North America's greatest refining center.","Los Angeles was a product of the auto age in another sense as well: its distinctive spatial organization depended on widespread private ownership of automobiles. Los Angeles was a decentralized metropolis, sprawling across the desert landscape over an area of 400 square miles. It was a city without a real center. The downtown business district did not grow apace with the city as a whole, and the rapid transit system designed to link the center with outlying areas withered away from disuse. Approximately 800,000 cars were registered in Los Angeles County in 1930, one per 2.7 residents. Some visitors from the east coast were dismayed at the endless urban sprawl and dismissed Los Angeles as a mere collection of suburbs in search of a city. But the freedom and mobility of a city built on wheels attracted floods of migrants to the city."]},{"id":"stress","title":"Stress","sub":"القطعة الرابعة","questions":[{"q":"Q1) The body's response to stress is:","opts":["Always positive.","Always negative.","Sometimes useful."],"ans":2},{"q":"Q2) The best title for this passage will be:","opts":["Stressful Situations","Stress-related Diseases","Stressful Reactions"],"ans":1},{"q":"Q3) When a person is continuously stressed, the result is:","opts":["He is more immune to diseases.","He is more susceptible to diseases.","He is more alert and energetic"],"ans":1},{"q":"Q4) The example the writer gives of occupations that demand great psychological demands includes:","opts":["Assembly-line workers & traffic controllers.","Assembly-line managers & police officers.","Police officers and assembly-line workers."],"ans":0},{"q":"Q5) Stomach ulcers affect:","opts":["1 in every 100 persons.","1 in every 200 persons.","1 in every 20 persons."],"ans":2},{"q":"Q6) According to the passage, hydrochloric acid helps to:","opts":["produce ulcers.","break down food during the digestive process.","break down the stomach wall during the digestion process."],"ans":1},{"q":"Q7) The word [culprit] in paragraph 2 is closest in meaning to","opts":["effect","ulcer","cause"],"ans":2},{"q":"Q8) Workers undergoing a great degree of job-related stress are reported to suffer a great number of diseases.","opts":["True","False"],"ans":0},{"q":"Q9) People who experience great changes and turning points in their lives usually respond positively to stress resulting from these situations.","opts":["True","False"],"ans":1},{"q":"Q10) Ulcers are common in people who undergo great psychological changes & demands.","opts":["True","False"],"ans":0}],"paras":["In many stressful situations, the body's response can improve our performance – we become more energetic, more alert, and better able to take effective action. But when stress is encountered continually, the body's reactions are more likely to be harmful than helpful to us. The production of stress- related hormones seem to make people more susceptible to heart disease. Stress reactions can reduce the disease- fighting effectiveness of the body's immune system, thereby increasing susceptibility to illnesses ranging from colds to cancer. Other diseases that can result at least in part from stress include arthritis, asthma, migraine headaches, and ulcers. Workers who experience the greatest degree of job pressure have been found to be especially likely to suffer from a large number of illnesses. Moreover, many studies have shown that people who have experienced major changes in their lives are at unusually high risk for a variety of illnesses.","As an example of stress-included illness, take the case of stomach ulcers, small lesions in the stomach wall that affect one out of twenty people at some point in their lives. Ulcers are a common disorder among people who work in occupations that make heavy psychological demands, from assembly- line workers to air traffic controllers. In many cases, stress is the [culprit]. Stress leads to increased secretion of hydrochloric acid in the stomach. Hydrochloric acid normally helps to break down foods during digestion, but in excess amounts it can eat away at the stomach lining, producing ulcers.","Stress may also contribute to disease in less direct ways, by influencing moods and behavior. People under stress may become anxious or depressed. In addition, people are more likely to pay attention to certain aches and pains when they are under stress and to decide that they are \"sick.\" If the person were not under stress, the same bodily sensations might not be perceived as symptoms and the person might continue to feel \"well.\" Some researchers have suggested that assuming the role of a \"sick person\" is one way in which certain people try to cope with stress (Cohen, 1979). Instead of dealing with the stressful situation directly, these people fall sick. After all, it is often more acceptable in our society to be sick and to seek medical help than it is to admit that one cannot cope with the stresses of life."]},{"id":"music","title":"Music","sub":"القطعة الخامسة","questions":[{"q":"Q1) What is the main idea of the passage?","opts":["Music has beneficial effects when used to treat patients suffering from varied medical conditions.","Many in the medical profession have not yet recognized the healing benefits of music.","The benefits of music can be attributed to an increase in the general well-being."],"ans":0},{"q":"Q2) According to the passage, what effects does music have on patients?","opts":["Music cures cancer and Alzheimer's disease.","Music decreases stress and accelerates recovery time.","Music is the only therapy to decrease pain and improve learning abilities."],"ans":1},{"q":"Q3) Why is music believed to have healing effects?","opts":["Because it makes people feel happy","Because music motivates the brain to stimulate the muscles and the organs.","Both a and b"],"ans":2},{"q":"Q4) Why don't many doctors currently prescribe music to their patients?","opts":["Because the effects of music are mysterious.","Because science demands facts and hard evidence.","Because the medical practices of the ancient Greeks can't be trusted."],"ans":1},{"q":"Q5) The word [therapy] in paragraph 2 means:","opts":["disease","trauma","treatment"],"ans":2},{"q":"Q6) The word [recovery] in paragraph 4 means:","opts":["feeling better","feeling joy","positive approach"],"ans":0},{"q":"Q7) Music can cause physical changes to the body which can improve our health.","opts":["True","False"],"ans":0},{"q":"Q8) Evidence of the healing power of music is subjective and unreliable.","opts":["True","False"],"ans":0},{"q":"Q9) That music helps stimulate the brain and sends electrical messages to the muscles and limbs is a fact.","opts":["True","False"],"ans":1},{"q":"Q10) Doctors prescribe music for students with learning abilities.","opts":["True","False"],"ans":1}],"paras":["A recent study funded by the Wellcome Trust has investigated the connection between the use of music and the recovery of patients suffering from a variety of medical conditions. The study has brought together musicians, health workers, and researchers to find evidence of the beneficial effects music has on health.","Music has long been used to treat patients suffering from different problems. In 400 BCE, its healing properties were documented by ancient Greeks. More recently, in both world wars in the last century, medical workers used music [therapy] with people suffering from trauma. Currently, it is used as a treatment for many diseases, such as cancer and Alzheimer's disease, and it has also been used with patients with long-term pain and learning disabilities.","There is growing evidence that music can cause physical changes to the body which can improve our health. In the Wellcome Trust study, which took place over three years at the Chelsea and Westminster hospital in London, patients were asked to listen to musical performances. As a result, it was found that stress levels were significantly reduced, recovery times were improved, and fewer drugs were needed.","These very positive results are partly due to general well-being. It is already accepted that when people feel happy and have a positive approach to life, they are more likely to feel better and recover from disease quickly. Music increases this feeling of joy and adds to the [recovery] process.","However, not all these benefits can be attributed to an increase in general well-being. Music has other effects which have not yet been understood. According to Professor Robertson, a scientist and musician, some effects of music are mysterious and are, therefore, being investigated further. It has been suggested that the sounds and rhythms of music help stimulate the brain and send electrical messages to the muscles and limbs.","Science, however, demands facts and hard evidence. Many in the medical profession have not yet recognized the healing benefits of music, since reports have been based mainly on anecdotal evidence. These new studies could provide proof to medical practitioners that music is a suitable treatment for many conditions. One day doctors may even 'prescribe' music, but that could be a long time in the future."]}],"EXP":{"g:0":"«as well as» معناها «وكمان / بالإضافة لـ»، وبتيجي قبل الاسم أو الـ -ing: walking as well as skiing. أما «as well» فبتيجي في آخر الجملة لوحدها، و«in addition» لازم بعدها «to»، و«also» مش بتربط حاجتين بالشكل ده.","g:1":"الشرط التاني: If + past simple والجواب would + مصدر. ومع I بنقول were مش was، وده اللي بيميّز الشرط التاني عن الأول.","g:2":"هنا «as well» في آخر الجملة = كمان، ودي مكانها الصح. «in addition» لازم بعدها «to»، و«yet» و«but» أدوات ربط بتناقض مش بتضيف.","g:3":"بعد did الفعل يرجع مصدر: Did you say. والرد على سؤال في الماضي بيبقى بالماضي: Yes, I said so. عشان كده الإجابة say/said.","g:4":"«when I come back» مضارع بمعنى المستقبل، فالجملة الأساسية بتاخد will + مصدر: will sign. مينفعش present simple ولا present perfect هنا.","g:5":"بعد did الفعل يبقى مصدر، فـ «Where did you eat?» صح. الاتنين التانيين فيهم «ate» بعد did، و«does you» غلط أصلًا لأن does بتيجي مع he/she/it.","g:6":"كلمة everyone بترجع لـ they، والجملة مثبتة بـ would، فالتاج يبقى negative: wouldn't they. «would they» تاج مثبت بعد جملة مثبتة وده غلط.","g:7":"«might have + p.p.» = ممكن يكون حد لقاهم. «can't have» و«couldn't have» معناها مستحيل، والكلام هنا مجرد احتمال فمش منطقيين.","g:8":"unless = إلا لو. المعنى: مش هتلاقي شغل إلا لو عندك خبرة، فالمطلوب will not. «will» لوحدها بتقلب المعنى.","g:9":"مع أيام الأسبوع بنستخدم on: on Sundays. at للوقت المحدد، وin للشهور والسنين.","g:10":"مستحيل يكون سافر لأنه مكنش معاه جواز سفر، فـ couldn't have gone. «must have» معناها أكيد سافر و«might have» معناها ممكن، والاتنين مش متوافقين مع الجملة.","g:11":"الشرط الأول: If + present simple، والجواب will + مصدر. فبنستخدم explain مش would explain، لأن would دي للشرط التاني.","g:12":"«conduct investigations into» = بيعملوا تحقيقات في. «detectives» أشخاص (محققين) مش حاجة بتتعمل، و«observations» ملاحظات.","g:13":"reproducing = التكاثر، وbreeding = تربية وتكاثر الحيوانات، ونفس المعنى. الباقي بعيد: demolishing هد، overcoming تغلب، surviving نجاة.","g:14":"مواعيد ثابتة زي جدول القطر بنقولها present simple، وtrain مفرد فبنستخدم doesn't leave مش don't leave.","g:15":"دي جملة أمر: Take this umbrella = خد الشمسية معاك. الأفعال التانية (Taken / Takes / Taking) مش صيغة أمر.","g:16":"«may have + p.p.» = يمكن كنت كتبته، احتمالية في الماضي. «couldn't have» = مستحيل، و«will/won't have» مش متوافقين مع المعنى.","g:17":"السؤال بـ does والفاعل he، فالرد المختصر: Yes, he does. «Yes, he doesn't» و«No, he does» متناقضين، و«Yes, I do» فاعله غلط.","g:18":"الشرط الأول: if + present simple والجواب will + مصدر. «watch» مصدر مجرد مش مكتمل، و«would watch» للشرط التاني.","g:19":"مبني للمجهول في المضارع البسيط: المفعول + are sung + by. «were sung» ماضي، و«Classical sings» جملة مش سليمة.","g:20":"السؤال بـ is، فالرد المختصر الصح: Yes, he is. «No, he is» و«yes, he isn't» متناقضين في نفس الجملة.","g:21":"«you can't miss it» = مستحيل تغيب عنك / مش هتغلط فيها. «may / could / can» كلها بتدّي معنى «ممكن»، والجملة بتطمّن إنه مش هيتوه.","g:22":"since + نقطة بداية في الماضي: since I joined. «for» بتيجي مع مدة (for two years)، و«ago» بتيجي بعد المدة.","g:23":"while + past continuous للحدث المستمر اللي اتقطع: while I was watching TV. والفاعل I بياخد was مش were.","g:24":"during + فترة أو شهر: during the month of October. on للتواريخ، at للوقت المحدد، وtill معناها «لحد».","g:25":"الشرط التاني: If + past simple (cared) والجواب would + مصدر (would have). «would have had» دي للشرط التالت اللي بيتكلم عن الماضي.","g:26":"for instance = على سبيل المثال، وبندّي هنا مثال على الطيور كحالة من الحيوانات. «in addition» بتضيف معلومة مش مثال، «however» بتناقض، و«first of all» بتبدأ قائمة.","g:27":"last week → ماضي بسيط، والنفي didn't + مصدر: didn't drive. «doesn't» و«isn't» للحاضر.","g:28":"narrative = السرد / الرواية نفسها اللي مليانة حكايات. narrator اللي بيحكي، character شخصية، climax ذروة الأحداث.","g:29":"الضغط ونبض القلب بيتقاسوا: measured، وده تلازم لفظي ثابت. observed لاحظ، investigated حقق، experiment تجربة.","g:30":"briefcase = شنطة مسطحة للورق والمستندات. luggage شنط سفر، wallet محفظة، pocket جيب.","g:31":"population = عدد السكان، وهو اللي بيتضخم (ballooned) لعشرة مليون في عشر سنين. innovation ابتكار، migration هجرة، exploration استكشاف.","g:32":"الترتيب الصح: might + have + p.p. مش «have might». و«been dropped» معناها «اتوقّعت»، مش «وقّعتها».","g:33":"سؤال عن المستقبل: Will they cancel…? «did» للماضي، و«do» للحاضر، و«would» مش متوافقة مع شرط بسيط زي ده.","g:34":"research اسم غير معدود وبيرجع لمفرد، فالفاعل مفرد → has shown مش have shown. و«is showing» مش مناسب لنتيجة بحث ثابتة.","g:35":"هنا had فعل ملكية (كانت عندها) مش فعل مساعد، فالتاج بياخد نفس الفعل: hadn't she. «didn't she» كانت هتكون صح لو had مساعد في present perfect.","g:36":"crew = طاقم الطيارة اللي بيدّي التعليمات للركاب. cockpit المكان نفسه، pilot الطيار لوحده، character شخصية.","g:37":"cockpit = كابينة القيادة اللي بيقعد فيها الطيار. cabin مقصورة الركاب، hijack اختطاف، engine المحرك.","g:38":"«If I were you» شرط تاني، فالجواب wouldn't + مصدر: wouldn't sign. «wouldn't have» دي للشرط التالت اللي عن الماضي.","g:39":"good صفة شاذة: good → better → best. عشان كده مفيش gooder ولا goodest، و«most good» غلط.","g:40":"«Quite often» = عادة متكررة، فبنستخدم present simple: end. «have ended» و«are ending» بيركّزوا على لحظة معينة.","g:41":"استنتاج قوي من دليل واضح (ساعتين بأوقات مختلفة) → must be wrong. «might» أضعف (ممكن)، و«can't» معناها مستحيل وده عكس المطلوب.","g:42":"the بنستخدمها مع الحاجات الفريدة: the earth, the sun. الباقي كلام عام (books / pizza) أو اسم مش محدد (a mountain).","g:43":"climax مفرد → is. «were» بتيجي مع الجمع، و«has» مش بيكمّل الجملة هنا.","g:44":"الكلام عن عادة أو تقليد ثابت → present simple: wears. «wore» للماضي، و«is wearing» للحظة معينة.","g:45":"الشرط الأول: بعد if بنستخدم مضارع بسيط مش will: if it rains. «will rain» بعد if غلط.","g:46":"مبني للمجهول في الماضي: was written، وسنة 1990 ماضي. «is written» مضارع، و«wrote / writes» مبني للمعلوم.","g:47":"another + اسم مفرد = كافيه تاني. «others» بتيجي لوحدها للجمع، «other» محتاجة اسم جمع أو the، و«some» مش بتدّي معنى «تاني».","g:48":"at + وقت محدد على الساعة: at midnight. on للتواريخ والأيام، in للشهور والسنين، within معناها «في خلال».","g:49":"الغلط في حرف الجر: الصح on Mondays مش in Mondays. الإملاء والزمن سليمين.","g:50":"in addition to + V-ing: in addition to reading. مينفعش read ولا reads بعد حرف الجر to.","g:51":"for + مدة زمنية (for over an hour) → present perfect: have walked. والفاعل we فمش has walked.","g:52":"التركيب المجهول: It is estimated that = من المقدَّر إن. «estimate / estimated» مش هيّنوا الجملة بعد It.","g:53":"as soon as + ماضي، فالحدث التاني كمان ماضي بسيط: fled. «flees» مضارع، و«will flee» مش متوافقة مع as soon as في الماضي.","g:54":"scene = المشهد. character شخصية، narrative السرد كله، ومفيش كلمة «climactic» بالمكان ده.","g:55":"return journey = رحلة العودة، ومحتاجين صفة قبل journey: return. go وwent أفعال، away ظرف مكان.","brain:0":"الفكرة العامة: قدراتنا في التفكير والتذكر والتواصل مصدرها المخ. الاختيارين التانيين تفاصيل جزئية في القطعة، مش الفكرة الأساسية.","brain:1":"النص بيقول صراحة: still have not discovered exactly how learning takes place، يعني السبب هو فهم إزاي التعلم بيحصل. والباقي حاجات اكتشفوها بالفعل.","brain:2":"المهارات اللي بتتعمل أوتوماتيك زي السواقة ولعب التنس محفوظة في long-term memory عند النصف اليمين. short-term للرقم اللي بتحفظه دقايق وبعدها تنساه.","brain:3":"Broca's area في الفص الأمامي: الشخص لسه بيفهم، بس عنده صعوبة كبيرة في إنتاج الكلام → language production. الفهم شغل Wernicke's area.","brain:4":"Wernicke: بيتكلم بطلاقة لكن مش بيربط المعاني صح ولا يرتب الكلمات، يعني مشكلة في تركيب الجملة (sentence structure).","brain:5":"FALSE: النص بيقول وزنه أقل من 2.2 باوند (حوالي كيلو) وبيوصفه بـ small gray organ، فمش عضو تقيل.","brain:6":"TRUE: Wernicke مرتبط بالفهم؛ صاحب الضرر فيه مش بيربط المعاني الصح بالكلمات، وده جوهر الـ comprehension.","brain:7":"FALSE: الرياضة قواعد وقوايم ومنطق → left hemisphere. النصف اليمين للعواطف والألوان والذاكرة الطويلة.","brain:8":"FALSE: الـ frontal lobe فيه Broca، والضرر فيه بيأثر على إنتاج الكلام مش على فهمه؛ المريض لسه بيفهم.","brain:9":"TRUE حسب النص: المخ نصفتين (right and left hemisphere) وبيلعبوا أدوار مهمة في التعلم والتواصل.","chocolate:0":"TRUE: النص بيقول إن المستكشف الإسباني Hernan Cortés هو اللي جاب الشوكولاتة لإسبانيا سنة 1528.","chocolate:1":"TRUE: 1528 + «three hundred years later» = حوالي 1828، لما عالم هولندي اتعلم يعمل الشوكولاتة حلوى.","chocolate:2":"TRUE: الفقرة (3) بتدّي تلات أسباب: الطعم الغني، الخلط بمكونات زي الفاكهة والمكسرات، والأشكال الزخرفية.","chocolate:3":"industry = صناعة / بيزنس، و«multi-billion dollar industry» = صناعة بمليارات الدولارات. «factory» المصنع نفسه.","chocolate:4":"ceremonies = مناسبات زي الأفراح والاحتفالات → occasions. festivals مهرجانات، circumstances ظروف.","chocolate:5":"قبل القرن 16 كانوا بيشربوا الشوكولاتة في المناسبات، مش حلوى ولا شجرة زينة: النص بيقول Indian families drank chocolate at marriages.","chocolate:6":"العلماء (physical scientists) قالوا إن مادة phenyl ethylamine اللي في الشوكولاتة هي اللي بتقلل التوتر. الحنين للأم ده تفسير تاني من علماء النفس، مش السبب اللي السؤال بيسأل عنه.","chocolate:7":"«brought it to Spain» → اللي اتنقل لإسبانيا هي الشوكولاتة (chocolate)، مش الحبوب ولا الشجرة.","la:0":"الفكرة العامة: العوامل اللي ساعدت على نمو لوس أنجلوس (المية، الميناء، السكة الحديد، البترول، العربيات، الأفلام).","la:1":"النص: «reflected basic changes in the economy» → ظروف اقتصادية جديدة. الأفلام والزراعة والمهاجرين جهزوا كأسباب فرعية بعد كده.","la:2":"meteoric = زي الشهاب، يعني صعود سريع جدًا → came up fast. «methodical» معناها منظم ومدروس، ودي عكس الكلمة.","la:3":"«Hollywood not only supplied jobs; it disseminated an image…» → it = Hollywood، مش لوس أنجلوس ولا الزراعة.","la:4":"الزراعة كانت قوية «if water for irrigation could be found»، فبنوا قناة (aqueduct) بطول 225 ميل من نهر أوينز.","la:5":"النص: أهم صناعة قدرت نمو لوس أنجلوس كانت «directly linked to the automobile» → صناعة السيارات.","la:6":"«The demand for petroleum to fuel gasoline engines led to the opening of… oil fields» → زيادة استخدام محركات البنزين.","la:7":"apace with = بنفس السرعة → as fast as. الباقي تشابه في الشكل بس مش في المعنى.","la:8":"TRUE: النص بيقول بالحرف إن الداون تاون did not grow apace with the city، يعني ما كبرش مع المدينة.","la:9":"FALSE: اللي ساعد صناعة الأفلام هو المناخ (climate) اللي خلاهم يصوروا طول السنة، مش الميناء الطبيعي.","stress:0":"النص: في مواقف كتير رد الجسم بيحسّن أداءنا، يعني أحيانًا مفيد (sometimes useful). لكن لو التوتر استمر يبقى ضار.","stress:1":"الموضوع كله عن الأمراض اللي بيعملها التوتر → Stress-related Diseases. الاختيارين التانيين أجزاء صغيرة في القطعة.","stress:2":"التوتر المستمر بيقلل مناعة الجسم ويخليه أكثر عرضة للأمراض (susceptible). زيادة الانتباه والطاقة دي في المواقف القصيرة بس.","stress:3":"النص بيقول بالحرف: «from assembly-line workers to air traffic controllers». المديرين والبوليس مش مذكورين.","stress:4":"«affect one out of twenty people» = واحد من كل 20 شخص، يعني 5%، مش 1% ولا 0.5%.","stress:5":"حمض الهيدروكلوريك طبيعيًا بيساعد على تكسير الطعام في الهضم؛ المشكلة في الزيادة منه هي اللي بتعمل القرحة.","stress:6":"culprit = الجاني / السبب → cause. والتوتر هو السبب في القرحة.","stress:7":"TRUE: النص بيقول إن العمال اللي عندهم أعلى درجة ضغط شغل عندهم أعلى نسبة أمراض.","stress:8":"FALSE: النص بيقول إن اللي مروا بتغييرات كبيرة عندهم خطر أعلى للأمراض، يعني استجابة سلبية مش إيجابية.","stress:9":"TRUE: القرحة شائعة عند أصحاب المهن اللي فيها متطلبات نفسية كبيرة (heavy psychological demands).","music:0":"الفكرة العامة: الموسيقى ليها فوايد في علاج حالات طبية مختلفة. الاختيارين التانيين تفاصيل داخل القطعة.","music:1":"نتيجة الدراسة: التوتر قل، ووقت الشفاء اتحسن، واحتاجوا أدوية أقل. القطعة مش بتقول إنها بتشفي السرطان.","music:2":"النص بيدّي سببين: الإحساس بالسعادة (general well-being)، وتنشيط المخ اللي بيبعت إشارات للعضلات والأعصاب → الاتنين صح.","music:3":"العلم عايز أدلة قوية، والتقارير كانت anecdotal (حكايات) مش أدلة علمية، فالدكاترة لسه مش مقتنعين.","music:4":"therapy = علاج → treatment. disease المرض وtrauma الصدمة، والاتنين عكس المطلوب.","music:5":"recovery = التحسن / الشفاء → feeling better. joy الفرحة، positive approach النظرة الإيجابية، ومش معنى recovery.","music:6":"TRUE: النص بيقول «growing evidence that music can cause physical changes to the body which can improve our health».","music:7":"TRUE: التقارير مبنية على anecdotal evidence، يعني أدلة شخصية مش علمية، وده اللي خلى الطب لسه مش مقتنع.","music:8":"FALSE: النص بيقول «It has been suggested»، يعني اقتراح لسه بيتحقق منه، مش حقيقة مثبتة.","music:9":"FALSE: النص بيقول ممكن في المستقبل الأطباء يوصفوا موسيقى، لكن دلوقتي لسه مش بيوصفوها."},"DICT":{"a":"آي - الحرف الأول في اللغة الإنجليزية","at":"في","ability":"القدرة :: اقتدار :: إمكان :: ملَكَة","access":"المدخل :: الوصول :: الإقتراب","according":"التّوافق","accuracy":"الدّقّة","achieve":"حقّق","adjective":"الصّفة :: النعت","africa":"إفريقيا","african":"الإفريقيّ","after":"فيما بعد","airmen":"المساعدون","alabama":"ألاباما","alamo":"ألامو","all":"الكلّ","also":"أيضًا","amazon":"المرأة القويّة","america":"أمريكا","americas":"الأمريكتين","amsterdam":"أمستردام","an":"أداة تعريف","and":"و","animals":"الحيوانات","another":"آخر","answers":"الإجابات","anti":"مضادّ","antonio":"أنطونيو","any":"أيّ","april":"إبريل/أب","arab":"العربيّ","archaeologists":"علماء الآثار","are":"هل","aridity":"الجفاف","army":"الجيش","as":"ك","asia":"آسيا","asiatic":"الآسيويّ","avoid":"تجنّب","baby":"الطّفل","bad":"سيّئ","baker":"الخبّاز","basin":"الحوض","bats":"الخفافيش","because":"لأنّ","before":"فيما مضى","behaved":"تصرّف","berlin":"برلين","black":"الأسود","blend":"الخليط","blind":"الشّيش","boss":"الرّئيس","both":"كلاهما","bounces":"القفزات","brainstorming":"النّقاش","brazil":"البرازيل","british":"بريطانيّ","browser":"المتصفّح، المستعرض","built":"بنى","buries":"يدفن","by":"ب","c":"سي - الحرف الثالث في اللغة الإنجليزية","cbs":"محطة سي بي أس الإذاعيّة","california":"كاليفورنيا","call":"النداء","called":"مسمّى","camouflaging":"التخفّي","can":"يمكن أن","canada":"كندا","canadian":"الكندي","candidate":"المرشّح","cannot":"لا يستطيع","cats":"القطط","cattle":"الماشية","causes":"الأسباب","chad":"تشاد","charity":"الصدقة","chen":"تشين","chen's":"تشين","choose":"إختر","christmas":"عيد الميلاد","christmases":"عيد الميلاد","city":"المدينة","clifton":"كليفتون","clifton’s":"كليفتون","climate":"المناخ","code":"الرمز","collaboration":"التعاون","columbia":"كولومبيا","communication":"الإتصال","company":"الشركة","competition":"المنافسة","conducted":"مجرى","confined":"محصور","contact":"الإتصال","cooper":"كوبير","cue":"الإشارة","cultural":"ثقافي","cultures":"الثقافات","d":"دي - الحرف الرابع في اللغة الإنجليزية","dc":"تيار مستمر","dam":"السدّ","dangerous":"خطر","dear":"الغالي","decorative":"تزييني","dedication":"الإخلاص","deforestation":"إزالة الأشجار","describe":"صف","did":"عمل","diego":"ديجو","digital":"رقمي","dis":"غير","disastrous":"فادح","discuss":"ناقش","discussing":"المناقشة","district":"المنطقة","divide":"التقسيم","do":"يعمل","dr":"الدّكتور","dreamland":"أرض الأحلام","drinking":"الشرب","drivers":"السواق","dublin":"دبلن","dungeon":"الزنزانة","during":"أثناء","except":"ماعدا","each":"كلّ","easily":"بسهولة","edison":"إديسون","edison’s":"إديسون","education":"التعليم","effects":"التأثيرات","electric":"كهربائي","eliminate":"أزل","emotional":"عاطفي","encompass":"أحط","endangered":"معرّض للخطر","england":"إنجلترا","environment":"البيئة","equipment":"الأجهزة","equity":"العدالة","eventually":"في النهاية","everything":"كلّ شيء","experienced":"مجرّب","experiment":"التجربة","experts":"الخبراء","extinction":"الإنقراض","fairness":"الإنصاف","falls":"الإنهيارات","false":"خاطئ","farming":"الزراعة","fashion":"الأسلوب","fashionable":"عصري","february":"فبراير/شباط","few":"القليل من","finally":"أخيرا","financial":"مالي","finish":"النهاية","finished":"منتهى","first":"أولا","fisherman’s":"صيّاد السمك","flooding":"الفيضان","flying":"الطيران","focusing":"التركيز","for":"لـ","forest":"الغابة","francisco":"فرانسيسكو","from":"من","fruit":"الفاكهة","fruiting":"الفاكهة","fruits":"الثمار","global":"عالمي","gatlinburg":"جاتلينبرج","getting":"يصبح","goa":"غوا","google":"أكبر محرّك بحث على الإنترنت للعام 2003. يبحث خلال المواقع، الصّور، ومواقع الأخبار","governments":"الحكومات","granting":"المنح","groups":"المجموعات","guidance":"التوجيه","guidelines":"التعليمات","habits":"العادات","haunted":"مطارد","have":"له","having":"الإمتلاك","he":"هو","health":"الصحة","hedgehog":"القنفذ","hibernate":"إسبت","hiding":"الإختفاء","high":"المستوى العالي","highlight":"الشيء المهم","hill":"التلّ","his":"له","historical":"تأريخي","hold":"القبضة","hollywood":"هوليود","home":"البيت","hong":"هونج","hotel":"الفندق","how":"كيف","however":"على أية حال","hurley":"هورلي","i":"آي - الحرف التاسع في اللغة الإنجليزية، انا","ii":"الثّاني","ideas":"الأفكار","if":"إذا","ignoring":"الإهمال","illiterate":"أمّي","imagination":"الخيال","improvement":"التحسين","in":"في","inc":"المحدودة","includes":"يتضمّن","increase":"الزيادة","india":"الهند","indian":"الهندي","individual":"الفرد","indonesia":"أندونيسيا","informing":"الإعلام","infrastructure":"البناء التحتي","initiative":"المبادرة","innovation":"الإبداع","invented":"مخترع","ireland":"إيرلنده","it":"هو","it's":"هو","its":"له","it’s":"هو","jaguars":"النمور","january":"يناير/كانون الثّاني","jawed":"تذمّر","jersey":"جيرزي","johnson":"جونسن","july":"يوليو/تموز","jump":"القفزة","justice":"القاضي","knowledge":"المعرفة","kong":"كونج","laboratory":"المختبر","land":"الأرض","las":"رِبَاط","last":"آخر مرّة","lastly":"أخيرا","lately":"مؤخرا","lazy":"كسلان","league":"الإتحاد","leap":"القفزة","least":"أقلّ","leave":"الإجازة","leaving":"الترك","leopards":"النمور","less":"أقل","light":"الضوء","like":"مثل","literacy":"معرفة القراءة والكتابة","literate":"مثقّف","live":"بشكل مباشر","living":"المعيشة","log":"السجلّ","logging":"قطع ونقل الأخشاب","london":"لندن","london’s":"لندن","look":"النظرة","louis":"لويس","louisiana":"لويزيانا","love":"الحبّ","madame":"السيدة","made":"جعل","mainly":"بشكل رئيسي","mango":"المانجا","manual":"الدليل","many":"الكثير","march":"مارس/آذار","mary":"ماري","master":"السيّد","may":"مايو","me":"ني","meanwhile":"في هذه الأثناء","mediator":"وسيط","melody":"النغم","menlo":"مينلو","meteorologists":"الأرصادي","methodology":"علم المنهج","michigan":"مشيغان","mining":"التعدين","missouri":"ميسسوري","mobile":"نقّال","moderately":"باعتدال","money":"المال","morse":"مورس","most":"أكثر","mother":"الأمّ","mountain":"الجبل","movie":"الفلم","mrs":"السّيدة","much":"كثير","museum":"المتحف","must":"يجب أن","my":"خاصتي","not":"ليس، أداة نفي","national":"المواطن","nationalities":"الجنسيات","natural":"طبيعي","nevada":"نيفادا","never":"أبدا","new":"جديد","niagara":"نياكرا","night":"الليل","no":"لا","none":"لا شيئ","north":"الشمال","noun":"الاسم","november":"نوفمبر/تشرين الثّاني","obsolete":"ملغي","october":"أكتوبر/تشرين الأول","offer":"العرض","ohio":"أوهايو","old":"قديم","on":"على","once":"عندما","one":"واحد","open":"مفتوح","orange":"البرتقال","original":"أصلي","origins":"الاصول","orleans":"أورلينس","other":"آخر","our":"نا","outcome":"النتيجة","over":"إنتهى","overcrowding":"الإزدحام","overpopulation":"الفائض السكاني","owls":"البوم","prehistory":"قبل التأريخ","paint":"الطلاء","painted":"مصبوغ","painting":"الصورة","paris":"باريس","park":"المتنزه","part":"الجزء","people":"الناس","phd":"الدكتوراه","philadelphia":"مدينة فيلادلفيا","planning":"التخطيط","play":"المسرحيّة","played":"لعب","playing":"اللعب","please":"رجاء","pollution":"التلوث","popular":"شعبي","pounce":"الهجمة، يهجم","power":"القوّة","pre":"قبل","precaution":"الإحتراس","prediction":"التنبؤ","prejudice":"الإجحاف","premier":"رئيس الوزراء","primarily":"أوليا","printer":"الطابعة","procrastination":"التأجيل","protest":"الإحتجاج","quit":"متحرر","rained":"ممطر","rains":"الأمطار","re":"إعادة","refer":"أحل","reference":"الإشارة","reliable":"موثوق","remove":"الخطوة","repaired":"مصلّح","repeating":"التكرار","repetition":"التكرار","repetitions":"التكرار","replace":"إستبدل","resulting":"النتاج","rewarding":"المكافئة","rise":"الإرتفاع","risk":"الخطر","robber":"السارق","rolls":"اللفّات","routine":"الروتين","royal":"أحد أفراد العائلة المالكة","run":"المرة","running":"الركض","russia":"روسيا","russian":"الروسي","s":"أس - الحرف التاسع عشر في اللغة الإنجليزية","scene":"المشهد","set":"المجموعة","san":"سان","satisfaction":"الرضا","send":"أرسل","sense":"الإحساس","shanghai":"شنغهاي","she":"هي","shoots":"النبتات","should":"يجب أن","significantly":"بشكل ملحوظ","simultaneous":"آني","six":"ستّة","slightly":"بعض الشّيء","slum":"الحيّ الفقير","small":"صغير","smelly":"كريه الرائحة","snaking":"التلوّي","solve":"حلّ","some":"البعض","sometimes":"أحيانا","soon":"قريبا","sorry":"آسف","south":"الجنوب","space":"الفضاء","specific":"معيّن","spring":"الربيع","square":"المربع","states":"الولايات","station":"المحطة","steve":"ستيف","stock":"السهم","straight":"مباشرة","street":"الشارع","strength":"القوّة","stress":"الإجهاد","studies":"الدراسات","study":"الدراسة","sub":"الغواصة","submerged":"مغمور بالمياه","subsistence":"العيش","suggesting":"الإقتراح","support":"الدعم","the":"الـ","takes":"التقديرات","taking":"الأخذ","technological":"تقني","telegraph":"البرقية","tennessee":"تينيسي","tension":"التوتّر","texas":"تكساس","that":"ذلك","their":"هم","then":"ثمّ","there":"هناك","they":"هم","this":"هذا","thomas":"توماس","thought":"الفكر","three":"ثلاثة","times":"الأوقات","to":"إلى","today":"اليوم","tomas":"توما","tons":"الأطنان","towards":"نحو","tower":"البرج","tradition":"التقليد","traditions":"التقاليد","trees":"الأشجار","trend":"الإتجاه","true":"صحيح","tube":"الإنبوب","tuskegee":"توسكيجي","two":"إثنان","u":"يو - الحرف الحادي والعشرون في اللغة الإنجليزية","uk":"المملكة المتحدة","us":"نحن","ultimately":"في النهاية","un":"الأمم المتّحدة","un-":"كلمة بادئة وتستعمل للنقض","under":"تحت","understanding":"الفهم","union":"الإتحاد","united":"متّحد","universal":"عالمي","university":"الجامعة","unknowledgeable":"غير واسع الإطّلاع","unsustainable":"لا يمكن دعمه","value":"القيمة","vegas":"فيجاس","venetian":"فينيسيْ","verb":"الفعل","very":"جدا","victoria":"فيكتوريا","wall":"الحائط","war":"الحرب","washington":"واشنطن","wax":"الشمع","we":"نحن","well":"حسنا","well-educated":"ذو تأهيل تعليمي عالي","west":"الغرب","western":"غربي","wharf":"رصيف المرفأ","what":"أي","what's":"أي","when":"متى","where":"أين","which":"أيّ","while":"بينما","why":"لماذا","wide":"عريض","will":"سوف","wish":"الأمنية","with":"مع","won":"فاز","work":"العمل","working":"العمل","world":"العالم","would":"هل","write":"اكتب","x-ray":"الأشعة السّينيّة / أشعّة أكس","years":"السّنوات","yes":"نعم","york":"يورك","you":"أنت","zoo":"حديقة الحيوان","able":"قادر :: مؤهّل :: القادر :: البارع","about":"تقريبًا :: حوالي :: حول :: زهاء :: عن","above":"لأعلى :: أعلاه :: فوق :: وراء","abroad":"بالخارج :: باتساع :: خارج البلاد :: في كل اتجاه :: فوق مساحة واسعة","absorb":"امتصّ :: تشرّب :: يتشرب :: يمتص","academic":"الأكاديميّ :: أدبي :: جامعي :: دراسي :: مدرسي","accessing":"الوصول :: الحصول على مدخل","account":"التّقرير","accurate":"دقيق","achievement":"الإنجاز","acquired":"استحوذ على","across":"عرضًا","act":"العمل","action":"العمل","actions":"الأفعال","activated":"نشّط","active":"الصّيغة المعلوم","activity":"النّشاط","actual":"فعليّ","added":"إضافيّ","address":"العنوان","advance":"التّقدّم","advanced":"تقدّم","advancements":"التّقدّم","adverse":"معادي","advertisements":"الإعلانات","advise":"انصح","advisory":"استشاري","affected":"متكلّف","again":"ثانيةً","against":"ضدّ","age":"العمر","agree":"اتّفق","agreement":"الاتّفاقيّة","agriculture":"الزّراعة","ahead":"في المقدّمة","air":"الهواء","airplanes":"الطّائرات","alarm":"الفزع","aligned":"اصطفّ","alike":"على حدّ سواء","allowed":"سمح","allowing":"السّماح","allows":"يسمح","almost":"تقريبًا","alone":"وحيدًا","always":"دائمًا","amazing":"رائع","among":"بين","amount":"الكمّيّة","amounts":"الكمّيّات","analysis":"التّحليل","ancient":"قديم","anger":"الغضب","animal":"الحيوان","animated":"متحمّس","announced":"أعلن","annually":"سنويًّا","answer":"الإجابة","ant":"النّملة","anxiety":"القلق","anymore":"لم يعد","anyone":"أي شخص","anything":"أي شيئ","apart":"على حدة","apartment":"الشّقّة","applies":"ينطبق","apply":"طبّق","applying":"الانطباق","appreciative":"ممتنّ","approaches":"الطّرق","appropriate":"مناسب","area":"المنطقة","areas":"المناطق","argument":"النّقاش","arguments":"النّقاشات","around":"حوْلَ","arrived":"وصل","article":"القطعة","artifacts":"الأدوات","aside":"جانبًا","asked":"سأل","asset":"الأصل","associated":"ربط","attack":"الهجوم","attained":"أحرز","attendance":"الحاضرون","auditory":"سمعي","automatic":"السّلاح","autonomous":"ذاتي / مستقل (بدون سائق)","available":"متاح، متوفّر","await":"انتظر","awareness":"وعي","away":"بعيدًا","awful":"فظيع","back":"الظّهر","ball":"الكرة","bank":"البنك","banks":"البنوك","barely":"بالكاد","basic":"أساسيّ","bat":"الخفّاش","batteries":"البطّاريّات","be":"كن","beads":"الخرز","beautiful":"جميل","became":"أصبح","become":"اصبح","becomes":"يصبح","becoming":"ملائم","bed":"السّرير","been":"هل","began":"بدأ","begin":"ابدأ","beginning":"البداية","begins":"يبدأ","behavior":"السّلوك","behind":"إلى الخلف","being":"الكائن","believable":"قابل للتّصديق","believe":"صدّق","belonging":"الخصوص","below":"إلى أسفل","benefit":"الفائدة","best":"الأفضل","better":"أفضل","between":"بينهما","big":"كبير","bigger":"أكبر","biggest":"الأكبر","billion":"بليون","birds":"الطّيور","bite":"العضّة","board":"اللّوحة","book":"الكتاب","born":"مولود","borrow":"استعر","borrowed":"استعار","borrower":"المقترض","bounce":"تنطّط","branch":"الفرع","branches":"الفروع","brand":"نوع","break":"الرّاحة","breathing":"التّنفّس","bridges":"الكباري","bright":"مضيء","brightly":"ببهاء","brisk":"نشِط / مزدهر","broadcast":"بث","broke":"انكسر","broken":"انكسر","brother":"الأخ","brought":"أحضر","brushing":"التّنظيف","build":"ابن","building":"المبنى","buildings":"المباني","bulb":"اللّمبة","burning":"الاحتراق","bus":"الحافلة","business":"التّجارة","businesses":"الأعمال","but":"لكنّ","buy":"اشتر","buying":"الشّراء","caiman":"كيمان - زاحف كما التمساح","calls":"النداءات","came":"جيء","camouflage":"تمويه","capabilities":"القابليات","capybara":"كابيبارا","car":"السيارة","carbon":"الكاربون","care":"العناية","careers":"المهن","caring":"الإهتمام","carried":"محمول","cash":"النقد","cat":"القطّة","catch":"الصيد","cause":"السبب","caused":"مسبّب","causing":"التسبّب","cells":"الخلايا","ceremonies":"المراسيم","certain":"متأكّد","change":"التغيير","changed":"متغيّر","changes":"التغييرات","changing":"التغيير","characters":"الأشخاص","charged":"مشحون","charges":"الأجور","chat":"الدردشة","cheap":"رخيص","checking":"الفحص","chefs":"كبار الطبّاخين","chemical":"المادة الكيمياوية","chemicals":"المواد الكيمياوية","chemistry":"الكيمياء","childhood":"الطفولة","choice":"الإختيار","chomp":"اقضم بصوت عالي","circumstances":"الظروف","cities":"المدن","citizens":"مواطنون","city’s":"المدينة","civilizations":"الحضارات","claimed":"مدّعى","class":"الصنف","cleanliness":"النظافة","clear":"واضح","cleared":"بريء","client":"عميل","climb":"التسلّق","close":"الإنتهاء","closed":"مغلق","clouds":"الغيوم","coffee":"القهوة","collection":"المجموعة","college":"الكليّة","color":"اللون","coloration":"التلوين","come":"تعال","comes":"يجيء","comfort":"الراحة","coming":"المجيئ","commercial":"الإعلان التجاري","commissioned":"كلّفه بعمل","companies":"الشركات","compare":"المقارنة","complete":"كامل","completed":"مكمل","completely":"بالكامل","completing":"الإكمال","complex":"المركّب","components":"المكوّنات","comprise":"يشمل / يتكوّن من","computer":"الحاسوب","concerned":"قلق","conclusion":"الخاتمة","conditions":"الشروط","conducting":"الإجراء","confuse":"شوّش","connect":"أوصل","conservation":"حفاظ / حماية","conserve":"يحافظ على","conserves":"يحفظ","considerably":"بشكل كبير جدًا","consists":"يتضمّن","construction":"البناء","containing":"الإحتواء","content":"المحتوى","context":"السياق","continual":"مستمر","continued":"مستمر","contract":"عقد","contrary":"مضاد","contribute":"ساهم","contributions":"المساهمات","control":"السيطرة","converted":"تحوّل","cook":"الطباخ","cool":"الهدوء :: البرودة :: إهدأ :: لا بارد ولا حار :: جذّاب","copies":"النسخ","correct":"صحيح","correctly":"بشكل صحيح","could":"يمكن أن","countries":"البلدان","course":"الفصل","cover":"الغطاء","crash":"التحطّم","crashing":"التحطيم","created":"مخلوق","creating":"الخلق","crew":"الطاقم","cricket":"الكريكت","crisis":"أزمة","crocodile":"التمساح","crop":"المحصول","crops":"المحاصيل","cues":"الإشارات","culture":"الثقافة","current":"التيار","currently":"حاليا","cut":"القطع","cutting":"القطع","daily":"يوميا","damage":"الضرر","danger":"الخطر","dark":"الظلام","darkest":"أظلم","darkness":"الظلام","data":"البيانات","date":"التأريخ","day":"اليوم","days":"الأيام","daytime":"النهار","death":"الموت","debate":"النقاش","decades":"العقود","decided":"حازم","declining":"الهبوط","decorate":"زيّن","decorations":"الزينة","decrease":"انخفاض / يقل","dedicated":"مكرّس","deed":"العمل","deep":"العمق","deer":"الأيّل","defend":"دافع","defends":"يدافع","definition":"التعريف","degree":"الدرجة","delaying":"التأخير","deliver":"سلّم","depends":"يعتمد","described":"موصوف","describes":"يصف","desert":"الصحراء","design":"التصميم","destiny":"قدر / مصير","destroy":"حطّم","destroyed":"محطّم","destroys":"يحطّم","destruction":"الدمار","developed":"متطور","developing":"التطوير","development":"التطوير","die":"مت","died":"مات","difference":"الإختلاف","differences":"الإختلافات","different":"مختلف","difficult":"صعب","difficulty":"الصعوبة","dinner":"العشاء","dioxide":"ثاني أوكسيد","disappointed":"خائب الأمل","disappointment":"الإحباط","disaster":"الكارثة","discovery":"الإكتشاف","displays":"العروض","disrespectful":"عديم الإحترام","disturbing":"الإزعاج","documentary":"البرنامج الوثائقي","does":"يعمل","doing":"العمل","doll":"الدمية","domain":"المجال","dominant":"مسيطر / رائد","door":"الباب","doorbell":"الجرس","doors":"الأبواب","down":"أسفل","downtown":"وسط المدينة","drawback":"عيب / سلبية","drooped":"تدلّى","dry":"جاف","due":"الحقّ","dwindling":"متضائل / آخذ في النقص","early":"مبكرا","earth":"الأرض","easier":"أسهل","easy":"سهل","eating":"الأكل","ecosystems":"أنظمة بيئية","effective":"فعّال","efficiency":"الكفاءة","effort":"الجهد","either":"أمّا","electrical":"كهربائي","electricity":"الكهرباء","else":"ما عدا ذلك","emissions":"انبعاثات","employees":"المستخدمون","end":"النهاية","ending":"الإنهاء","enduring":"صامد / مستمر","energetic":"نشيط","energy":"الطاقة","enjoyable":"ممتع","enough":"بما فيه الكفاية","entertained":"مسلّى","entire":"كامل","entirely":"كليّا","entitled":"معنون","environments":"البيئات","episodes":"الحوادث","era":"عصر / حقبة","erosion":"تآكل التربة","escape":"الهروب","escapes":"يهرب","especially":"خصوصا","establish":"ينشئ","established":"قائم","estimated":"مخمّن","estranged":"منفصل / بعيد عاطفيًا","even":"حتى","event":"الحدث","events":"الأحداث","ever":"أبدا","every":"كلّ","everyone":"كلّ شخص","everywhere":"في كل مكان","evidence":"الدليل","exactly":"بالضبط","example":"المثال","examples":"الأمثلة","excellent":"ممتاز","excessive":"مفرط","excitedly":"باثارة","excitement":"الحماس","exhausting":"الإستنزاف","exhibition":"معرض","exist":"جد","expanded":"موسّع","expansion":"التوسّع","expect":"توقّع","expected":"متوقّع","expense":"النفقة","expensive":"غالي","experiencing":"المواجهة","experiments":"التجارب","explain":"وضّح","expressions":"التعابير","extra":"إضافي","faced":"ووجه","facilities":"الوسائل","factories":"المصانع","factory’s":"المصنع","fail":"الفشل","fame":"الشهرة","familiarize":"يتعرّف على","families":"العوائل","family":"العائلة","famous":"مشهور","farm":"المزرعة","farmer":"المزارع","farmers":"المزارعون","fast":"يصوم، سريع","favorite":"مفضّل","feat":"إنجاز","feathers":"الريش","featured":"عرض","features":"الميزّات","feed":"الغذاء","feel":"الملمس","feeling":"الشعور","feet":"الأقدام","felt":"لبّد","field":"الحقل","fight":"المعركة","fighters":"المقاتلون","figures":"الأرقام","figuring":"الإعتقاد","filed":"رفع (دعوى)","film":"الفلم","films":"الأفلام","finding":"الإكتشاف","fires":"النيران","fish":"السمك","fit":"النوبة","fix":"المأزق","fixed":"ثابت","floor":"الأرضية","flourished":"مزدهر","focuses":"مراكز الإهتمام","following":"المتابعة","follows":"يتلي","food":"الغذاء","footprint":"الأثر","forecasts":"التوقّعات","forests":"الغابات","forever":"إلى الأبد","forgot":"نسى","form":"الشكل","formation":"التشكيل","formed":"مشكّل","fortuitous":"لحسن الحظ / بمحض الصدفة","fortune":"ثروة","fossils":"المتحجرات","found":"وجد","founded":"مؤسس","founder":"المؤسس","four":"أربعة","free":"حرّ","freedom":"الحرية","freelance":"مستقل (يعمل لحسابه)","frogs":"الضفادع","fuel":"الوقود","full":"كامل","fur":"الفراء","future":"المستقبل","gain":"المكسب","games":"الألعاب","gathered":"متجمّع","gave":"أعطى","generate":"ولّد","generation":"جيل","genius":"عبقري","geniuses":"عباقرة","get":"أصبح","give":"أعط","given":"معطى","giving":"الإعطاء","go":"إذهب","goals":"الأهداف","goes":"إذهب","going":"إذهب","gold":"معدن الذّهب","good":"جيّد","got":"أصبح","governed":"محكوم","grammatically":"نحويا","grand":"كبير","grass":"العشب","grassland":"الأرض المعشبة","gratification":"إشباع / متعة فورية","graze":"يرعى","great":"عظيم","greatest":"أعظم","greatly":"كثيرا","green":"الأخضر","grew":"نمى","grid":"الشبكة","ground":"الأرض","group":"المجموعة","grow":"إنم","growth":"النمو","guess":"التخمين","gym":"الجمنازيوم","habit":"العادة","habitat":"بيئة / موطن الكائن","habitats":"مواطن الكائنات","hacked":"مقطّع","had":"كان عنده","hairs":"الشعرات","half":"النصف","hand":"اليدّ","happened":"حادث","happening":"الحدث","happens":"يحدث","happy":"سعيد","hard":"بشدّة","harder":"أصلب","hardship":"المشقّة","harm":"الأذى","harmful":"ضارّ","harness":"يستغل / يسخّر","has":"له","hate":"الحقد","hateful":"حقود","hazardous":"خطر","head":"الرئيس","healthier":"أصح","heard":"مسموع","hearing":"الجلسة","heart":"القلب","heat":"حرارة","heavy":"ثقيل","help":"المساعدة","helped":"سوعد","helps":"يساعد","her":"هي","here":"هنا","higher":"أعلى","highest":"أعلى","him":"هو","himself":"نفسه","hints":"التلميحات","historic":"تأريخي","historically":"من الناحية التاريخية","history":"التأريخ","hit":"الضربة","holiday":"العطلة","homes":"البيوت","hope":"الأمل","hoping":"التمنّي","horror":"الرعب","hosts":"المضيّفون","hour":"الساعة","hours":"الساعات","house":"المنزل","houses":"البيوت","hug":"الحضنة","hugged":"معانق","human":"الإنسان","humans":"البشر","humble":"متواضع","humor":"المرح","hundred":"مائة","hundreds":"المئات","hunt":"الصيد","hunted":"مطارد","hunters":"الصيّادون","idea":"الفكرة","identified":"مميّز","identifying":"التمييز","identity":"هوية","ignore":"أهمل","illegal":"غير شرعي","illegally":"بشكل غير قانوني","imagine":"تخيّل","immediate":"فوري","immediately":"فورا","importance":"الأهمية","important":"مهم","improve":"تحسّن","improved":"محسّن","improving":"التحسين","include":"تضمّن","included":"متضمّن","including":"بضمن ذلك","incorrect":"خاطئ","increased":"متزايد","indicate":"أشر إليه","indicator":"المؤشر","individually":"بشكل منفرد","industrial":"صناعي","influence":"التأثير","influencing":"التأثير على","information":"المعلومات","initiates":"المبتدئون","insect":"الحشرة","inspiration":"الإلهام","installment":"قسط","instance":"الحالة","instead":"بدلا من ذلك","instruments":"الآلات","insurance":"التأمين","intelligence":"الإستخبارات","interact":"تفاعل","interest":"فائدة / نسبة الفائدة","interesting":"الإهتمام","international":"دولي","into":"إلى","introduced":"مقدّم","invent":"إخترع","inventing":"الإختراع","invention":"الإختراع","inventions":"الإختراعات","inventor":"المخترع","invested":"مستثمر","investment":"الإستثمار","involvement":"التدخّل","is":"هل","issue":"القضية","itself":"نفسه","jaguar":"الفهد","jaguar's":"الفهد","jaws":"الفكاك","jealousy":"غيرة","jewelry":"المجوهرات","job":"الشغل","jubilance":"بهجة","jumped":"قفز","jumping":"القفز","jungles":"الغابات","junk":"الزبالة","just":"فقط","keep":"العيش","kept":"أبقى","key":"المفتاح","kindly":"بلطف","kinds":"الأنواع","kinesthetic":"حركي (أسلوب تعلّم)","kitchen":"المطبخ","knew":"عرف","know":"إعرف","labor":"العمل","laboratories":"المختبرات","lack":"القلة","laptop":"الحاسوب النقال","large":"كبير","larger":"أكبر","largest":"أكبر","later":"فيما بعد","laugh":"الضحكة","launch":"الإنطلاق","launched":"منطلق","law":"القانون","lawsuit":"قضية قضائية","layer":"الطبقة","lead":"التقدّم","leading":"القيادة","leads":"الأدلّة","learn":"تعلّم","learned":"متعلّم","learners":"المتعلّمون","learning":"التعلّم","lectures":"المحاضرات","led":"مقاد","legendary":"أسطوري","lend":"أعر","lender":"المُقرض (البنك)","leopard":"النمر","lesser":"أقل","letter":"الرسالة","letters":"الرسائل","librarians":"أمناء مكتبات","lies":"الأكاذيب","life":"الحياة","lifestyle":"أسلوب الحياة","liked":"محبوب","likely":"من المحتمل","likes":"الأشباه","limbs":"الأطراف","lion":"الأسد","listening":"الإستماع","literature":"الأدب","litters":"الفضلات","little":"قليلا","lives":"الحياة","livestock":"الماشية","loan":"القرض","loans":"القروض","local":"محليّ","locate":"حدّد مكان","located":"واقع","location":"الموقع","locations":"المواقع","long":"لمدة طويلة","longer":"أطول","looked":"منظور","looking":"النظر","looks":"النظرات","loop":"الحلقة","loss":"الخسارة","lot":"القطعة","loudly":"بصوت عالي","loving":"المحبّة","low":"المستوى الواطئ","lunch":"الغداء","machine":"آلة","machines":"آلات","magic":"سحر","main":"رئيسي","maintaining":"الإبقاء","maintains":"يبقي","major":"رئيسي","make":"صنع","makes":"الطرازات","making":"الجعل","mammal":"الثدييّ","man":"الرجل","manage":"أدر","manufactured":"صنّع","manufacturer":"مُصنّع","market":"السوق","markings":"علامات","married":"متزوّج","matches":"مباريات","material":"المادّة","maze":"متاهة","mean":"المتوسط","meaning":"المعنى","means":"يعني","measurement":"المقياس","medicine":"طبّ","meet":"إجتمع","meeting":"الإجتماع","mentioned":"مذكور","messages":"رسائل","methods":"الطرق","might":"قد","miles":"أميال","million":"مليون","minds":"العقول","minor":"قاصر","minute":"دقيق","mirror":"مرآة","miss":"الرمية الخاطئة","missing":"الفقدان","mix":"المزيج","mixture":"الخليط","modified":"معدّل","modifying":"تعديل","mom":"الأمّ","moment":"اللحظة","month":"الشهر","monthly":"شهريا","months":"الشهور","monument":"النصب","mood":"المزاج","more":"أكثر","mortgage":"قرض عقاري (رهن)","mortgages":"القروض العقارية","mostly":"في الغالب","mothers":"الأمهات","motion":"الحركة","move":"التحرّك","moved":"متحرّك","movements":"الحركات","moves":"الحركات","movies":"الأفلام","museums":"المتاحف","music":"الموسيقى","musical":"المسرحية الموسيقية","musicians":"الموسيقيون","mysteries":"الألغاز","name":"الاسم","named":"مسمّى","narrator’s":"الراوي","native":"المواطن","navigating":"الإبحار","near":"قرب","need":"الحاجة","needles":"الإبر","needs":"الحاجات","negative":"سلبي","negatively":"سلبيا","network":"الشبكة","networking":"بناء علاقات","networks":"الشبكات","next":"قادم","nocturnal":"ليلي النشاط","now":"الآن","number":"العدد","numerical":"عددي","objects":"الأجسام","obtained":"مكتسب","occurs":"يحدث","odd":"غريب","of":"من","off":"من","offered":"معروض","offers":"العروض","office":"المكتب","official":"المسؤول","often":"في أغلب الأحيان","oil":"النفط","older":"أقدم","olive":"الزيتون","ones":"تلك","online":"على الإنترنت","only":"فقط","onto":"على","opened":"مفتوح","operation":"العملية","opinion":"الرأي","opposite":"النظير","opposites":"النظراء","optimist":"متفائل","or":"أو","order":"الطلب","ordinary":"عادي","organisms":"الكائنات الحية","organization":"المنظمة","ornaments":"زينة / زخارف","others":"الآخرون","out":"خارج","outbreak":"التفشّي","outcomes":"النتائج","outside":"خارج","outstanding":"بارز / متميّز","overall":"عموما","owe":"دن","own":"الملك","owner":"المالك","oxygen":"الأوكسجين","pace":"وتيرة / سرعة","pads":"الوسادات","paid":"مدفوع","palm":"النخلة","paragraph":"الفقرة","particular":"معيّن","parties":"الأطراف","parts":"الأجزاء","party":"الحزب","passage":"المرور","passengers":"ركاب","passion":"العاطفة","pasture":"مرعى","patents":"براءات اختراع","pay":"الدفع","paying":"الدفع","payment":"الدفعة","payments":"الدفعات","peccaries":"الخنزير البرّيّ","peek":"النظرة الخاطفة","per":"لكلّ","percent":"بالمائة","perform":"أدّ","performance":"الأداء","perhaps":"ربما","period":"الفترة","permanent":"دائم","permission":"الرخصة","person":"الشخص","personal":"شخصي","phone":"الهاتف","phones":"الهواتف","phonograph":"فونوغراف (مسجّل الصوت)","piano":"البيانو","pictures":"الصور","piece":"القطعة","pieces":"القطع","pilot":"طيّار","pine":"الصنوبر","pirate":"قرصان","pitched":"روّج له","place":"المكان","plan":"الخطّة","plane":"الطائرة","planned":"مخطّط","plant":"النبات","plantations":"مزارع كبيرة","plants":"النباتات","player":"اللاعب","pledged":"مرهون","plentiful":"وفير","poison":"السمّ","pond":"البركة","poor":"فقير","populated":"مأهول بالسكان","population":"السكان","portraying":"يُجسّد","position":"الموقع","positive":"إيجابي","post":"البريد","postmark":"ختم البريد","powerful":"قوي","practices":"الممارسات","practicing":"الممارسة","predators":"مفترسات","predict":"يتوقّع / يتنبأ","prefer":"فضّل","preferred":"مفضّل","prefix":"بادئة (تُضاف في أول الكلمة)","present":"الهدية","president’s":"الرئيس","pretty":"جميل","prevent":"إمنع","previous":"سابق","prey":"فريسة","price":"السعر","principal":"أصل المبلغ المقترض","problem":"المشكلة","problems":"المشاكل","process":"العملية","produce":"المنتج","produced":"منتج","producing":"الإنتاج","productive":"منتج","productivity":"معدل الإنتاج","products":"المنتجات","professor":"الأستاذ","profound":"عميق","project":"المشروع","projector":"جهاز عرض","promise":"الوعد","pronoun":"الضمير","protect":"إحم","protected":"محمي","protective":"وقائي","protects":"يحمي","proved":"أثبت","provide":"زوّد","provider":"المجهز","provides":"يزوّد","public":"الجمهور","publish":"إنشر","published":"منشور","purchase":"الشراء","pursuing":"المتابعة","put":"ضع","quantity":"الكمية","quarters":"الأرباع","question":"السؤال","quick":"بسرعة","quietly":"بشكل هادئ","race":"الجنس","radical":"جذري","rain":"المطر","raining":"الإمطار","ran":"ركض","rang":"دقّ","range":"المدى","rapid":"سريع","rapidly":"بسرعة","rate":"النسبة","rather":"بالأحرى","rd":"إختصار كلمة طريق","reach":"الوصول","reached":"واصل","react":"ردّ","read":"إقرأ","reader":"القارئ","reading":"القراءة","reason":"السبب","reasons":"الأسباب","receiving":"الإستلام","recent":"أخير","record":"السجلّ","recorded":"مسجّل","records":"السجلات","recover":"تعاف","reduce":"خفّض","reduced":"مخفّض","reduces":"يخفّض","reducing":"التخفيض","references":"الإشارات","refers":"يحيل","reinforces":"يعزّز","relationship":"العلاقة","released":"مصدر","religious":"ديني","rely":"إعتمد","remainder":"البقيّة","remains":"البقايا","remodeling":"تجديد / إعادة تشكيل","remodelling":"إعادة تشكيل","remote":"بعيد / عن بُعد","removal":"الإزالة","removed":"مزال","renewable":"المتجدّد","renovation":"الترميم","renowned":"مشهور","rentals":"الإيجارات","repaid":"أعيد دفع","repair":"التصليح","repays":"يعيد دفع","repetitive":"تكراري","replaced":"إستبدل","replacing":"الإستبدال","reported":"مخبر عنه","repositioned":"موضوع ثانية","represent":"مثّل","required":"مطلوب","research":"البحث","resources":"المصادر","respected":"محترم","responsible":"مسؤول","restaurant":"المطعم","result":"النتيجة","return":"يعود أدراجه","reward":"مكافأة","rewards":"الجوائز","ride":"الجولة","riders":"راكبون","right":"يمين","ring":"الحلقة","roads":"الطرق","robots":"الرجال الآليون","rocket":"الصاروخ","rodents":"قوارض","rogues":"أشرار / أوغاد","role":"الدور","room":"الغرفة","rosettes":"بقع وردية الشكل","routines":"الروتينات","royalty":"العائلة المالكة","rules":"القواعد","sadness":"الحزن","said":"قيل","same":"نفسه","sank":"غرق","save":"أنقذ","saw":"المنشار","says":"يقول","scale":"المقياس","school":"المدرسة","science":"العلم","scientific":"علمي","screen":"الشاشة","sculptor":"نحّات","seat":"المقعد","second":"الثانية","section":"القسم","security":"الأمن","see":"شاهد","seem":"إبد","sees":"يرى","sell":"البيع","sending":"الإرسال","sentence":"الجملة","sentimental":"عاطفي (قيمة معنوية)","serious":"جدّي","serves":"الضربات","service":"الخدمة","serving":"الخدمة","setting":"المكان","several":"عدّة","sewage":"مياه المجاري","shadows":"الظلال","shape":"الشكل","share":"السهم","sharing":"الإشتراك","shells":"القذائف","shift":"التغيير","shining":"الإشراق","short":"قصير","shorts":"السراويل","shot":"الطلقة","shout":"الصيحة","shouted":"مصيح","shouting":"الصيحة","show":"المعرض","shown":"معروض","shows":"المعارض","side":"الجانب","significant":"هامّ","silently":"بشكل صامت","similar":"مماثل","similarly":"بنفس الطريقة","simple":"بسيط","since":"منذ","sink":"المغسلة","sister":"الأخت","sisters":"الأخوات","sit":"إجلس","site":"الموقع","size":"الحجم","skills":"المهارات","skunk":"ظربان","sky":"السماء","sleep":"النوم","slept":"نيم","sliding":"الإنزلاق","slipping":"الإنزلاق","smaller":"أصغر","snacking":"الوجبة الخفيفة","snake":"الأفعى","snakes":"الأفاعي","sneak":"الخائن","so":"لذا","society":"المجتمع","sofa":"الأريكة","soft":"ناعم","softer":"أنعم","software":"البرامج","soil":"التربة","solid":"صلب","solutions":"الحلول","someone":"شخص ما","something":"الشيء","son":"الإبن","sound":"الصوت","sounds":"الأصوات","sources":"المصادر","soy":"صويا","speak":"تكلّم","species":"النوع","spectacular":"مذهل","speech":"الخطاب","spend":"إصرف","spent":"مستهلك","spiny":"شوكي","sporting":"اللبس","spots":"البقع","spotted":"مرقّط","sprinklings":"الشرذمة","standards":"المعايير","start-up":"شركة ناشئة","started":"مبدوء","starting":"البدء","state":"الحالة، الدولة، يقرّ","statements":"البيانات","statistics":"الإحصاء / البيانات الرقمية","statues":"التماثيل","stay":"الإقامة","stem":"الجذع","step":"الخطوة","stepping":"الخطوة","still":"ما زال","stopped":"توقّف","storage":"الخزن","stories":"القصص","story":"القصّة","stream":"الجدول","streaming":"بث مباشر","streams":"الجداول","strong":"قوي","stronger":"أقوى","struggled":"مكافح","student":"الطالب","students":"الطلاب","studying":"الدراسة","style":"الأسلوب","subjective":"ذاتي / شخصي","subsequent":"لاحق","subsequently":"بعد ذلك","substantial":"كبير","success":"النجاح","such":"مثل هذا","suffix":"لاحقة (تُضاف في آخر الكلمة)","suggest":"إقترح","suggested":"مقترح","summer":"الصيف","sun":"الشمس","sunlight":"نور الشمس","sunny":"مشمس","supervisor":"مشرف","sure":"متأكّد","sustainable":"مستمر","sweeping":"الكناسة","swoop":"ينقضّ / يهبط بسرعة","synonym":"المرادف","system":"النظام","systems":"الأنظمة","table":"المنضدة","take":"الوارد","taken":"مأخوذ","talking":"الكلام","tan":"ظا","tapir":"التابير","tasks":"المهام","taught":"معلّم","tax":"الضريبة","taxes":"الضرائب","teacher":"المعلّم","teachers":"المعلمون","teaching":"التعليم","team":"الفريق","teamwork":"فريق العمل","team’s":"الفريق","tech":"التقنية","techniques":"تقنيات","technology":"التقنية","teeth":"الأسنان","telegrapher":"عامل تلغراف","telegraphic":"برقي","television":"التلفزيون","tell":"أخبر","telling":"الإخبار","temperatures":"درجات الحرارة","temporary":"مؤقت","ten":"عشر","tense":"يوتّر","term":"التعبير","terminology":"مصطلحات","terms":"الشروط","terrible":"فظيع","territories":"الأراضي","test":"الإختبار","text":"النصّ","than":"من","theirs":"لهم","them":"هم","themselves":"أنفسهم","these":"هذه","thing":"الشيء","things":"الأشياء","think":"إعتقد","thinking":"التفكير","third":"الثلث","those":"أولئك","though":"ولو أنّ","thousand":"ألف","threatens":"يهدّد","through":"خلال","throughout":"في كافة أنحاء","ticker":"المؤشّر","tickers":"المؤشّرات","tiger":"النمر","tigers":"النمور","time":"الوقت","tips":"النصائح","tired":"متعب","tiring":"الإتعاب","title":"العنوان","tomorrow":"غدا","too":"أيضا","took":"أخذ","tools":"الأدوات","topic":"الموضوع","toppled":"سقط / انقلب","tortoise":"السلحفاة","tougher":"أقسى","traditional":"تقليدي","traffic":"المرور","tramp":"الصعلوك","transportation":"النقل","travelers":"المسافرون","tree":"الشجرة","trick":"الخدعة","tricks":"الخدع","trigger":"الزناد","triggers":"النوابض","tropical":"إستوائي","try":"المحاولة","trying":"المحاولة","turn":"الدور","turns":"الأدوار","turtles":"السلاحف","tutor":"معلّم / مدرّس خصوصي","twice":"مرّتين","type":"النوع","types":"الأنواع","umbrella":"المظلّة","unconsciously":"بدون وعي","uncover":"إكشف","undergone":"ممرور ب","undesirable":"المكروه","unfair":"غير عادل","unhealthy":"غير صحّي","unique":"فريد","unreasonable":"غير معقول","unsuspecting":"جاهل","until":"حتى","up":"فوق","upgrading":"الترقية","upholds":"يؤيّد","uploaded":"مرسل","upon":"على","upset":"الإنزعاج","urban":"حضري","use":"الإستعمال","used":"مستعمل","users":"المستعملون","uses":"الإستعمالات","usually":"عادة","vacation":"العطلة","vary":"تفاوت","vast":"واسع","vegetable":"الخضار","vegetation":"النباتات","version":"النسخة","via":"عن طريق","video":"الفيديو","videoed":"الفيديو","videos":"الفيديوات","viewed":"منظور","viewpoint":"وجهة النظر","views":"وجهات النظر","vision":"الرؤية","visit":"الزيارة","visited":"مزار","visual":"بصري","wait":"إنتظرْ","waiting":"الإنتظار","wake":"الصحوة","walk":"المشي","wandering":"التجوّل","want":"الحاجة","warming":"التدفئة","was":"كان","watching":"المراقبة","water":"الماء","way":"الطريق","ways":"الطرق","wealthy":"غني","wear":"الملابس","weather":"الطقس","week":"الإسبوع","well-being":"الإزدهار، السّعادة، وفرة الصّحة","went":"ذهب","were":"كان","whiskers":"شوارب (شعيرات)","who":"من","whole":"كلّ","winter":"الشتاء","wires":"الأسلاك","without":"بدون","witnessed":"شاهد","wooden":"خشبيّ","word":"الكلمة","words":"الكلمات","worked":"عمل","workplace":"مقرّ العمل","works":"يعمل","worldwide":"في كلّ أنحاء العالم","world’s":"العالم","worn":"دام","worry":"القلق","worth":"القيمة","writing":"المكتوب","written":"كتب","wrong":"الخطأ","www":"الشبكة العالميّة","year":"السّنة","yesterday":"أمس","yet":"حتّى الآن","your":"ملكك","yours":"ملكك","zero":"الصّفر","hotspot":"نقطة اتصال","power bank":"بطارية متنقلة","insustainable":"(غير مستدام - كتابة غلط)","dissustainable":"(غير مستدام - كتابة غلط)","emotional intelligence":"الذكاء العاطفي","unoriginality":"عدم الأصالة","sense of humor":"روح الدعابة","millennial":"من جيل الألفية (مواليد 1980–2000)","millennials":"جيل الألفية","educationalist":"خبير تربوي","problem-solving":"حل المشكلات","shouldn't":"لا ينبغي أن","polychronic":"متعدد المهام/الأزمنة في وقت واحد","monochronic":"يفعل شيئًا واحدًا في الوقت الواحد","multichronic":"(مصطلح غير قياسي)","worry beads":"مسبحة / خرزات لتخفيف التوتر","five-week":"لمدة خمسة أسابيع","set the scene":"يضع المشهد (الزمان والمكان والجو)","biodiversity":"التنوع البيولوجي (تنوع الكائنات)","plantation":"مزرعة كبيرة / مغروسات","ecosystem":"نظام بيئي","rainforest":"غابة استوائية","rainforests":"غابات استوائية","tonnes":"أطنان","carbon dioxide":"ثاني أكسيد الكربون","palm oil":"زيت النخيل","fertilizer":"سماد","foreclose":"يحجز على العقار ويبيعه","installments":"أقساط","patent":"براءة اختراع","stock ticker":"شريط أسعار الأسهم","echolocation":"تحديد الموقع بالصدى","habit loop":"حلقة العادة","venture-funded":"مموّل من مستثمرين","market share":"حصة سوقية","stepping down":"يتنازل عن منصبه","acquisition":"استحواذ","wax museum":"متحف شمع","animatronic":"متحرك آليًا","acknowledge":"يعترف / يقرّ","compulsory":"إجباري :: إلزامي","obligatory":"إجباري :: واجب","selective":"انتقائي :: اختياري","behavioral":"سلوكي","vivid":"واضح :: حيّ :: زاهي","beneficial":"مفيد","noticeable":"ملحوظ :: واضح","unnoticeable":"غير ملحوظ","disadvantage":"عيب :: مساوئ","disadvantages":"عيوب :: مساوئ","outweigh":"يفوق :: يرجح على","merit":"ميزة :: حسن","merits":"مزايا :: محاسن","drawbacks":"عيوب","essay":"مقال","tuition":"تدريس :: تعليم","generations":"أجيال","knowledgeable":"واسع المعرفة","background":"خلفية","argue":"يجادل :: يقول","occasion":"مناسبة","occasions":"مناسبات","ceremony":"مراسم :: حفل","registry":"سجل :: مكتب تسجيل","worship":"عبادة","certificate":"شهادة","engaged":"مخطوب :: مشغول","bridesmaid":"وصيفة العروسة","bridesmaids":"وصيفات العروسة","confetti":"قصاصات ورق ملونة","reception":"حفل استقبال","honeymoon":"شهر العسل","surname":"اسم العائلة :: اللقب","maiden":"غير متزوجة :: بكر","maiden name":"اسم البنت قبل الزواج","hue":"درجة اللون :: لون","rarely":"نادرًا","seldom":"نادرًا","scarcely":"بالكاد :: نادرًا","hardly":"بالكاد :: نادرًا","idiomatic":"مجازي :: اصطلاحي","decade":"عقد (١٠ سنين)","calendar":"تقويم :: نتيجة","eruption":"ثوران","erupted":"ثار","volcano":"بركان","tint":"لون خفيف :: صبغة","appearance":"مظهر","particle":"جزيء :: ذرة","particles":"جزيئات","atmosphere":"الغلاف الجوي :: الجو","encircling":"يلف حوالين","surrounding":"محيط :: بيلف حوالين","altitude":"ارتفاع","stratosphere":"الستراتوسفير (طبقة الجو العليا)","molecule":"جزيء","molecules":"جزيئات","atom":"ذرة","atoms":"ذرات","absorbs":"يمتص","radiation":"إشعاع","ultraviolet":"فوق بنفسجي","electromagnetic":"كهرومغناطيسي","chlorofluorocarbon":"كلوروفلوروكربون","chlorofluorocarbons":"كلوروفلوروكربونات","chlorine":"كلور","culprit":"متسبب :: الجاني","culprits":"المتسببون","diminish":"يقل :: يتناقص","diminishing":"يتناقص","meander":"يتسرب :: يتعرج","repetitious":"متكرر","cycle":"دورة","initiate":"يبدأ :: يشرع","abundant":"وفير :: متوفر بكثرة","plenty":"كثير :: وفير","extinct":"منقرض","calf":"صغير الحيوان (عجل)","aquatic":"مائي","mammals":"ثدييات","propeller":"مروحة السفينة","propellers":"مراوح","navigation":"ملاحة :: توجيه","curious":"فضولي","curiosity":"فضول","bait":"طُعم","catfish":"سمك السلور (القرموط)","dams":"سدود","overfishing":"الصيد الجائر","vessel":"مركب :: سفينة","vessels":"مراكب","freshwater":"مياه عذبة","researcher":"باحث","researchers":"باحثون","bear":"يتحمل :: يلد","survival":"بقاء","protection":"حماية","reproduce":"يتكاثر","ongoing":"مستمر","pupil":"تلميذ","pupils":"تلاميذ","citizen":"مواطن","forward":"إلى الأمام","beyond":"أبعد من","individuals":"أفراد","guest":"ضيف","guests":"ضيوف","formally":"رسميًا","exchange":"يتبادل","photograph":"صورة","photographs":"صور","speeches":"خطابات","organize":"ينظّم","legal":"قانوني","average":"متوسط","mosque":"مسجد","divorced":"مطلّق","remarry":"يتزوج تاني","bride":"العروسة","groom":"العريس","champagne":"شامبانيا","daughter":"بنت :: ابنة","female":"أنثى","kiss":"يبوس","kissed":"باس","meal":"وجبة","dance":"يرقص","danced":"رقص","town":"بلدة","beach":"شاطئ","country":"بلد","hot":"حار","abilities":"القدرات","accelerates":"يسرّع","acceptable":"مقبول","accepted":"مقبول / مسلَّم بيه","accident":"حادثة","aches":"آلام","acid":"حمض","addition":"إضافة (in addition = بالإضافة)","adds":"يضيف","admit":"يعترف","affect":"يأثر على","ago":"من زمان / منذ","agricultural":"زراعي","alert":"متيقظ","ali":"علي (اسم)","along":"على طول / مع","already":"بالفعل / خلاص","alzheimer's":"ألزهايمر (مرض)","am":"أكون (فعل be مع I)","america's":"بتاع أمريكا","american":"أمريكي","anecdotal":"حكايات شخصية مش أدلة علمية","anecdotes":"حكايات / مواقف","anew":"من جديد","angela":"أنجيلا (اسم)","angeles":"أنجلوس (جزء من لوس أنجلوس)","anxious":"قلق","apace":"بنفس السرعة (apace with = زي)","appeared":"ظهر","approach":"نهج / أسلوب","approximately":"تقريبًا","aqueduct":"قناة مياه","aren't":"مش (are not)","arthritis":"التهاب المفاصل","arts":"فنون","ask":"يسأل","aspects":"جوانب","assembly":"تجميع (assembly line = خط إنتاج)","assembly-line":"خط الإنتاج","associate":"يربط","assuming":"على افتراض","asthma":"الربو","ate":"أكل (ماضي eat)","attach":"يربط / يعلّق","attacker":"المهاجم","attention":"انتباه","attracted":"جذب","attributed":"منسوب لـ (attributed to)","author":"الكاتب / المؤلف","auto":"عربية","automobile":"عربية","automobiles":"عربيات","b":"ب (الحرف)","ballooned":"اتضخم بسرعة","bar":"لوح / قطعة (candy bar)","based":"مبني على","bce":"قبل الميلاد","beans":"حبوب / بذور","belgium":"بلجيكا","believed":"معتقد / متصور","benefits":"فوائد","birthday":"عيد ميلاد","blood":"دم","boat":"مركب","bodies":"أجسام","bodily":"جسدي","body":"جسم","body's":"بتاع الجسم","bones":"عظام","book's":"بتاع الكتاب","books":"كتب","boring":"ممل","brain":"مخ","breeding":"تربية / تكاثر","briefcase":"شنطة مستندات","broca":"بروكا (منطقة في المخ)","cabin":"مقصورة الطيارة","cacao":"الكاكاو (النبات)","cafe":"كافيه","can't":"مش قادر (can not)","cancel":"يلغي","cancer":"سرطان","candy":"حلوى / بونبون","cared":"اهتم","carry":"يشيل / يحمل","carrying":"شايل / نقل","cars":"عربيات","case":"حالة","cases":"حالات","center":"مركز","century":"قرن (١٠٠ سنة)","character":"شخصية","characterizes":"بيوصف / بيميّز","chelsea":"تشيلسي (اسم مستشفى)","chicago":"شيكاغو","childhoods":"طفولة","china":"الصين","chocolate":"شوكولاتة","city's":"بتاع المدينة","classes":"دروس / فصول","classical":"كلاسيكي","climatic":"متعلق بالمناخ","climax":"ذروة / أهم لحظة","climbers":"متسلقين جبال","closest":"أقرب","coast":"ساحل","cockpit":"كابينة القيادة","cohen":"كوهين (اسم)","colds":"نزلات برد","colors":"ألوان","combined":"متخلوط / مع بعض","common":"شائع","communicating":"التواصل","comparative":"اسم تفضيل (أفعل)","complicated":"معقد","comprehension":"الفهم","concert":"حفلة موسيقية","connecting":"ربط","connection":"علاقة / ربط","connections":"وصلات / علاقات","constructing":"بيبني","contains":"بيحتوي على","continually":"باستمرار","continue":"يستمر","continues":"يستمر","continuously":"بشكل متواصل","contrast":"تناقض (in contrast = على العكس)","contributed":"ساهم","contributing":"بيساهم","controllers":"مراقبين (air traffic controllers)","controversial":"مثير للجدل","cope":"يتعامل مع / يتحمل","cort":"كورت (اختصار كورتيس)","cortes":"كورتيس (اسم المستكشف)","couldn't":"مكانش قادر (could not)","county":"مقاطعة","covid":"كوفيد","crave":"يشتهي","cured":"اتعالج / شفى","cures":"بيعالج","damaged":"متضرر / تالف","dating":"يرجع تاريخه لـ","dealing":"بيتعامل مع","deals":"بيتعامل مع","decentralized":"لا مركزي / منتشر","decide":"يقرر","decreases":"بيقلل","definite":"محدد (definite article = أداة التعريف)","delicious":"لذيذ","demand":"طلب / مطلب","demands":"متطلبات","demolishing":"بيهد / بيدمر","depended":"اعتمد","depressed":"مكتئب","designed":"مصمم","desire":"رغبة","detectives":"محققين","didn't":"مجابش (did not)","digestion":"الهضم","digestive":"هضمي","direct":"مباشر","directly":"بشكل مباشر","disabilities":"إعاقات","discovered":"اكتشف","disease":"مرض","diseases":"أمراض","dismayed":"مصدوم / محبط","dismissed":"اترفض","disorder":"اضطراب / مرض","disseminated":"نشّر","distinctive":"مميز","disuse":"عدم الاستخدام","doctors":"دكاترة","documented":"موثّق","documents":"مستندات","doesn't":"مش (does not)","dollar":"دولار","don't":"مش (do not)","dosen't":"غلطة إملائية لـ doesn't","doubt":"شك (no doubt = من غير شك)","dramatic":"كبير جدًا / مثير","drank":"شرب (ماضي)","dress":"فستان","drive":"يسوق","driver":"السواق","dropped":"وقع (من إيده)","drugs":"أدوية","east":"شرق","eat":"ياكل","economic":"اقتصادي","economy":"اقتصاد","effect":"تأثير","effectiveness":"فعالية","employed":"مشتغل / موظف","encountered":"واجه","ended":"انتهى","endless":"لا نهائي","engine":"محرك","engines":"محركات","enjoy":"يستمتع","enormous":"ضخم","estimate":"يقدّر","ethylamine":"إيثيل أمين (مادة كيميائية)","europe":"أوروبا","evening":"مساء","excess":"زيادة / فايض","experience":"خبرة / يمر بـ","explained":"وضّح","explanation":"تفسير","exploited":"اتستغل / اتنفع بيه","exploration":"استكشاف","explorer":"مستكشف","explosion":"انفجار","extremely":"لدرجة كبيرة جدًا","fact":"حقيقة","factor":"عامل","factors":"عوامل","factory":"مصنع","facts":"حقائق","fall":"يقع / الخريف","fat":"دهن / سمنة","fatima":"فاطمة (اسم)","feelings":"أحاسيس","festivals":"مهرجانات / أعياد","fewer":"أقل عددًا","fields":"حقول / مجالات","fighting":"بيقاتل","filled":"مليان / متلي","find":"يلاقي","flat":"مسطح","flavor":"طعم / نكهة","fled":"هرب (ماضي)","flee":"يهرب","flees":"بيهرب","floods":"فيضانات","flowers":"ورد","fluently":"بطلاقة","foods":"أكلات","football":"كورة قدم","founders":"المؤسسين","friends":"أصحاب","frontal":"أمامي (frontal lobe = الفص الأمامي)","function":"وظيفة","funded":"مموّل","further":"أكثر / لمسافة أبعد","gasoline":"بنزين","general":"عام","giant":"عملاق","gives":"بيدي","gone":"راح / سافر (p.p. of go)","gooder":"غلط - مفيش الكلمة دي (good → better)","goodest":"غلط - مفيش الكلمة دي (good → best)","gray":"رمادي","greeks":"اليونانيين","growing":"متزايد / بينمو","grown":"كبر / نما (p.p. of grow)","hadn't":"مكانش (had not)","halves":"نصّين / أنصاف","happily":"بسعادة","harbor":"ميناء","headaches":"صداع","healing":"شفاء","helpful":"مفيد","hemisphere":"نصف كرة / نصف المخ","hemispheres":"نصفي المخ","hence":"وعشان كده","hernan":"هيرنان (اسم)","hijack":"اختطاف","holland":"هولندا","hormones":"هرمونات","hospital":"مستشفى","housed":"موجود / مقرّه في","huge":"ضخم","husband":"جوز","hydrochloric":"هيدروكلوريك (حمض)","i'm":"أنا (I am)","identify":"يحدد / يتعرف على","illness":"مرض","illnesses":"أمراض","image":"صورة","images":"صور","immune":"مناعي / محصّن","increases":"بيزيد","increasing":"متزايد","indoors":"جوه البيت","industry":"صناعة","infected":"مصاب بعدوى","inferred":"مستنتج","influx":"توافد / تدفق","ingredient":"مكوّن","ingredients":"مكونات","initially":"في الأول","innovative":"مبتكر","instruct":"يوجّه / يأمر","investigated":"اتحقق فيه","investigations":"تحقيقات","irrigation":"ري","isn't":"مش (is not)","job-related":"متعلق بالشغل","jobs":"وظايف / شغلانات","joined":"انضم","journey":"رحلة","joy":"فرحة","keys":"مفاتيح","kg":"كيلو جرام","kilo":"كيلو","known":"معروف","laila":"ليلى (اسم)","landing":"هبوط","landscape":"منظر طبيعي","language":"لغة","late":"متأخر","latest":"الأحدث","leaning":"ميل / leaning on","left":"يسار / ساب","lesions":"قرح / جروح","let's":"خلينا (let us)","levels":"مستويات","library":"مكتبة","lightweight":"خفيف الوزن","line":"خط / سطر","lining":"بطانة / مبطن","link":"يربط / رابط","linked":"مرتبط","listen":"يسمع","lists":"قوايم","lively":"حيوي","lobe":"فص (في المخ)","long-term":"طويل المدى","los":"لوس (جزء من لوس أنجلوس)","lower":"يقلل / أقل","lowers":"بيقلل","luggage":"شنط سفر","makers":"صنّاع","man's":"بتاع الراجل","managers":"مديرين","manufacturing":"تصنيع","marriages":"جوازات","mass":"كتلة","match":"مباراة / يطابق","math":"رياضيات","meanings":"معاني","measured":"مقاس / بيتقاس","medical":"طبي","memory":"ذاكرة","mental":"ذهني / نفسي","mere":"مجرد","meteoric":"زي الشهاب - سريع جدًا","methodical":"منظم / بطريقة مدروسة","metropolis":"مدينة كبيرة","metropolises":"مدن كبيرة","middle":"وسط","midnight":"نص الليل","migraine":"صداع نصفي","migrant":"مهاجر","migrants":"مهاجرين","migration":"هجرة","mild":"خفيف / بسيط","mile":"ميل","millionaire":"مليونير","mine":"بتاعي / منجم","mistake":"غلطة","mobility":"حركة / تنقل","moderate":"متوسط","mondays":"أيام الاتنين","moods":"مزاجات / حالات نفسية","moreover":"وكمان","motivates":"بيحفّز","multi-billion":"بمليارات كتير","murder":"قتل","muscles":"عضلات","musician":"موسيقي","mysterious":"غامض","narrative":"سرد / رواية","narrator":"الراوي","nation":"أمة / دولة","needed":"محتاج / اتطلب","newer":"أحدث","normally":"عادةً","notebook":"كشكول / نوتة","novels":"روايات","nuts":"مكسرات","observations":"ملاحظات","observed":"اتلاحظ","obtain":"يحصل على","occupations":"مهن","officers":"ظباط","opening":"افتتاح / فتح","orbits":"بيدور حول","organ":"عضو","organs":"أعضاء","originate":"أصلها من / بتبدأ من","outlying":"طرفي / بعيد","overcoming":"التغلب على","owens":"أوينز (اسم نهر)","ownership":"ملكية","pain":"ألم","pains":"آلام","papers":"ورق / مستندات","partly":"جزئيًا","passed":"عدّى / نجح","passive":"مبني للمجهول","passport":"جواز سفر","password":"باسورد","patient":"مريض / صبور","patients":"مرضى","perceived":"بيتحس / بينتبه ليه","performances":"عروض","persons":"أشخاص","petroleum":"بترول","phenyl":"فينيل (جزء من اسم مادة)","phenylethylamine":"فينيل إيثيل أمين (مادة في الشوكولاتة)","phrase":"تعبير / جملة","physical":"جسدي / مادي","picture":"صورة","pizza":"بيتزا","plays":"بيلعب","pm":"بعد الضهر","pocket":"جيب","point":"نقطة / فكرة","points":"نقاط","police":"شرطة","positively":"بشكل إيجابي","possible":"ممكن","potential":"احتمال / إمكانية","pounds":"باوند (وحدة وزن)","powering":"بيغذي / بيشغل","practitioners":"أطباء ممارسين","preposition":"حرف جر","prescribe":"يوصف علاج","pressure":"ضغط","private":"خاص","product":"منتج","production":"إنتاج","profession":"مهنة","progress":"تقدم","promote":"يعزز / يساعد على","proof":"دليل","properties":"خصائص","psychological":"نفسي","psychologists":"علماء نفس","q":"س (اختصار question)","quickly":"بسرعة","quite":"إلى حد كبير / خالص","racing":"سباق","rail":"سكة حديد","ranging":"يتراوح","reactions":"ردود فعل","reads":"يقرأ","real":"حقيقي","received":"استلم","recently":"قريب / مؤخرًا","recognized":"اتعرف عليه / معترف بيه","recovery":"شفاء / تحسن","red":"أحمر","refining":"تكرير","reflected":"عكس / اترتب عليه","registered":"مسجل","related":"مرتبط","remain":"يفضل / يبقى","remarkable":"مذهل / ملحوظ","remember":"يتذكر","remembering":"التذكر","reminds":"بيفكّر","reports":"تقارير","reproducing":"التكاثر","requirements":"متطلبات","residents":"سكان","respond":"يستجيب","response":"استجابة / رد","rest":"يرتاح / الباقي","results":"نتايج","rhythms":"إيقاعات","rich":"غني","river":"نهر","robertson":"روبرتسون (اسم)","roles":"أدوار","rose":"ارتفع (ماضي rise)","sang":"غنّى (ماضي)","sara":"سارة (اسم)","say":"يقول","saying":"يقول / بيقول","scientist":"عالم","scientists":"علماء","screens":"شاشات","search":"بحث / يبحث","seated":"قاعد / جالس","secretion":"إفراز","seeing":"شايف / الرؤية","seek":"يدوّر على","seems":"بيبان / يبدو","sends":"بيبعت","sensations":"إحساسات","shapes":"أشكال","shipwreck":"غرق سفينة","shoot":"يصور","short-term":"قصير المدى","showing":"بيوضح / عرض","sick":"عيان / مريض","sign":"علامة / يوقّع","signed":"موقّع","signing":"توقيع","single":"واحد / فردي","sings":"بيغني","sits":"بيقعد","situation":"موقف / حالة","situations":"مواقف","skiing":"تزحلق على الجليد","skill":"مهارة","snows":"بتثلج","songs":"أغاني","southern":"جنوبي","spain":"إسبانيا","spanish":"إسباني","spatial":"مكاني / متعلق بالمساحة","speaking":"الكلام / بيتكلم","spectacularly":"بشكل مذهل","spelling":"إملاء / الهجاء","sprawl":"ينتشر / يتمدد","sprawling":"منتشر / متمدد","spread":"انتشر","stimulate":"ينشّط / يحفّز","stomach":"معدة","stored":"متخزن / محفوظ","stress-included":"ناتج عن التوتر","stress-related":"مرتبط بالتوتر","stressed":"متوتر","stresses":"بيأكد / ضغوط","stressful":"مليان ضغط / مرهق","structure":"تركيب / بنية","suburbs":"ضواحي","suffer":"يعاني","suffering":"بيعاني / معاناة","sugar":"سكر","suitable":"مناسب","sundays":"أيام الحد","sung":"اتغنّى (p.p. of sing)","superb":"ممتاز","supplied":"وفّر / قدّم","surviving":"بيفضل عايش / ناجي","susceptibility":"قابلية للإصابة","susceptible":"معرّض / قابل للإصابة","switzerland":"سويسرا","symptoms":"أعراض","tap":"يستغل / ينقر / حنفية","taste":"طعم / يتذوق","telephone":"تليفون","temporal":"صدغي (temporal lobe = الفص الصدغي)","tennis":"تنس","th":"الترتيب (اختصار -th)","therapy":"علاج","thereby":"وبكده","therefore":"وعشان كده","they're":"هم (they are)","till":"لحد","titanic":"تايتانيك","together":"مع بعض","tom":"توم (اسم)","tonight":"الليلة","train":"قطر / يدرب","transit":"نقل / مواصلات","trauma":"صدمة","travel":"يسافر / سفر","treat":"يعالج","treatment":"علاج","trust":"ثقة / يثق","trusted":"موثوق","turning":"تحوّل / يلف","tv":"تلفزيون","twelfth":"الثاني عشر","twentieth":"العشرين","twenty":"عشرين","ulcer":"قرحة","ulcers":"قرح","undergo":"يمر بـ / يخضع لـ","undergoing":"بيمر بـ","understand":"يفهم","understood":"مفهوم / اتنفهم","uniquely":"بشكل فريد","unless":"إلا لو","unmatched":"مالوش مثيل","unproductive":"غير منتج","unreliable":"مش موثوق","unusually":"بشكل غير عادي","useful":"مفيد","usual":"معتاد (as usual = زي العادة)","varied":"متنوع","variety":"تنوع / أنواع","visitors":"زوار","walked":"مشى","walking":"المشي","wallet":"محفظة","wars":"حروب","watch":"يشاهد / ساعة","watched":"اتشاف","wearing":"لابس","wears":"بيلبس","wedding":"فرح / جواز","weigh":"يوزن","weighs":"بيوزن","wellcome":"ويلكام (اسم مؤسسة)","wernicke's":"فيرنيكي (منطقة في المخ)","westminster":"ويستمينستر (اسم)","wheels":"عجل","widespread":"منتشر على نطاق واسع","wife":"مرات","withered":"ضعف / ذبل","within":"في خلال / جوه","won't":"مش هـ (will not)","wore":"لبس (ماضي wear)","workers":"عمال","world's":"بتاع العالم","wouldn't":"مش هـ / مكانش هـ (would not)","woven":"منسوج / نسج","writer":"كاتب","writes":"بيكتب","wrote":"كتب (ماضي)","year-round":"طول السنة","youssef":"يوسف (اسم)","broca's":"بروكا (منطقة في المخ)"}};</script>
 <script>
-const QUESTIONS = [{"s": "g", "p": null, "q": "When they go to Canada, they like walking …………. skiing.", "o": ["In addition", "As well as", "As well", "Also"], "a": 1, "e": "«as well as» معناها «وكمان / بالإضافة لـ»، وبتتحط قبل الاسم أو الـ -ing اللي بعدها. «as well» لوحدها بتيجي في آخر الجملة.", "id": 1}, {"s": "g", "p": null, "q": "If I …………. a millionaire, I would never work again", "o": ["am", "were", "are", "was"], "a": 1, "e": "الشرط التاني (second conditional): If + past simple وبعدها would + مصدر. ومع I بنستخدم were.", "id": 2}, {"s": "g", "p": null, "q": "we look forward to seeing you again and to meeting your wife……", "o": ["in addition", "yet", "as well", "but"], "a": 2, "e": "«as well» في آخر الجملة معناها «كمان». أما «in addition» فلازم يبقى بعدها «to».", "id": 3}, {"s": "g", "p": null, "q": "Did you………. that you would be late? Yes, I ………..so.", "o": ["said/say", "said/said", "say/said", "say/saying"], "a": 2, "e": "بعد did الفعل يرجع مصدر: Did you say. والرد بيبقى في الماضي: Yes, I said so.", "id": 4}, {"s": "g", "p": null, "q": "We……….. the contract when I come back from my travel.", "o": ["Are signing", "Have signed", "Will sign", "Sign"], "a": 2, "e": "«when I come back» مضارع بمعنى المستقبل، فالجملة الأساسية بتاخد future simple: will sign.", "id": 5}, {"s": "g", "p": null, "q": "Which question is grammatically correct?", "o": ["Where did you eat?", "What did you ate?", "Why did you ate?", "When does you eat?"], "a": 0, "e": "بعد did/does الفعل يبقى مصدر. الباقي فيه «ate» بعد did، أو «does you» اللي مش صح أصلًا.", "id": 6}, {"s": "g", "p": null, "q": "everyone would stay working from home these days,…?", "o": ["Wouldn't they", "would he", "would they"], "a": 0, "e": "question tag: كلمة everyone بترجع لـ they، والجملة مثبتة بـ would، فالتاج يبقى negative: wouldn't they.", "id": 7}, {"s": "g", "p": null, "q": "Let's ask at reception to see if they have your keys, someone………. found them.", "o": ["Can't have", "might have", "couldn't have"], "a": 1, "e": "«might have + p.p.» = ممكن يكون. أما «can't have» فمعناها مستحيل يحصل، ودي مش منطقية هنا.", "id": 8}, {"s": "g", "p": null, "q": "You ………………. Get a job unless you have experience.", "o": ["Should", "Will not", "Will", "Would"], "a": 1, "e": "unless = إلا لو. المعنى: مش هتلاقي شغل إلا لو عندك خبرة، فالمطلوب will not.", "id": 9}, {"s": "g", "p": null, "q": "The library is closed……………. Sundays.", "o": ["At", "On", "For", "In"], "a": 1, "e": "مع أيام الأسبوع بنستخدم on: on Sundays.", "id": 10}, {"s": "g", "p": null, "q": "Tom……….gone to brazil. He didn't have a passport", "o": ["Couldn't have", "must have", "might have"], "a": 0, "e": "مستحيل يكون سافر لأنه مكنش معاه جواز سفر: couldn't have gone.", "id": 11}, {"s": "g", "p": null, "q": "If I ……… the problem to my sister, she will be happy to help me", "o": ["Would explain", "explained", "explain"], "a": 2, "e": "الشرط الأول: If + present simple, will + مصدر. فبنستخدم explain مش would explain.", "id": 12}, {"s": "g", "p": null, "q": "The police are conducting ongoing ……….. onto the man's death.", "o": ["Detectives", "Investigations", "Observations"], "a": 1, "e": "«conduct ongoing investigations into» = بيعملوا تحقيقات مستمرة في. detectives أشخاص، و observations ملاحظات.", "id": 13}, {"s": "g", "p": null, "q": "He got into the business on REPRODUCING cattle. The synonym (same meaning)", "o": ["Demolishing", "Breeding", "Overcoming", "Surviving"], "a": 1, "e": "reproducing = التكاثر. breeding = تربية/تكاثر الحيوانات، ودي نفس المعنى.", "id": 14}, {"s": "g", "p": null, "q": "The train........... at 5PM.", "o": ["Don't leave", "Doesn't leave", "Aren't leaving", "Not leave"], "a": 1, "e": "المواعيد الثابتة زي جدول القطر بنقولها present simple. و train مفرد → doesn't leave.", "id": 15}, {"s": "g", "p": null, "q": "……………….this umbrella just in case. It looks as if it might rain.", "o": ["Taken", "Takes", "Take", "Taking"], "a": 2, "e": "جملة أمر: Take this umbrella = خد الشمسية معاك.", "id": 16}, {"s": "g", "p": null, "q": "I can't remember my password? But I …………..written it in my notebook as sometimes I do that.", "o": ["Couldn't have", "Won't have", "Will have", "May have"], "a": 3, "e": "«may have + p.p.» = يمكن كنت كتبته. دي احتمالية في الماضي.", "id": 17}, {"s": "g", "p": null, "q": "Choose the correct answer for the question. 'does he study a lot?'", "o": ["Yes, he doesn't", "Yes, I do", "Yes, he does", "No, he does"], "a": 2, "e": "السؤال بـ does والفاعل he، فالرد المختصر: Yes, he does.", "id": 18}, {"s": "g", "p": null, "q": "If you go out with your friends tonight, I ……… the football match on TV", "o": ["Watch", "will watch", "would watch"], "a": 1, "e": "الشرط الأول: if + present simple → will + مصدر.", "id": 19}, {"s": "g", "p": null, "q": "Change into passive: Laila sings classical songs every day.", "o": ["Classical sings (by Laila) were sung every day", "Now, classical songs were sung by Laila", "Classical songs are sung by Laila every day", "They say that laila sang classical songs every day"], "a": 2, "e": "المبني للمجهول: المفعول + are sung + by. والفعل مضارع بسيط فبنستخدم are sung.", "id": 20}, {"s": "g", "p": null, "q": "is youssef your brother? Choose the correct answer.", "o": ["No, he is", "yes, he is", "no, ali is", "yes, he isn't"], "a": 1, "e": "سؤال بـ is، فالرد المختصر الصح: Yes, he is.", "id": 21}, {"s": "g", "p": null, "q": "The house isn't hard to find. It's the red one at the end. You ……………miss it!", "o": ["May", "Can't", "Could", "Can"], "a": 1, "e": "«you can't miss it» = مستحيل تغيب عنك / مش هتغلط فيها.", "id": 22}, {"s": "g", "p": null, "q": "my language has developed....I joined evening classes", "o": ["For", "since", "yet", "ago"], "a": 1, "e": "since + نقطة بداية في الماضي (لحظة ما انضميت). و for بتيجي مع مدة زمنية.", "id": 23}, {"s": "g", "p": null, "q": "I heard the explosion last night while I ….. tv", "o": ["Were watching", "was watching", "watched"], "a": 1, "e": "while + past continuous للحدث المستمر اللي اتقطع. والفاعل I → was watching.", "id": 24}, {"s": "g", "p": null, "q": "My birthday is………. the month of October", "o": ["On", "during", "at", "till"], "a": 1, "e": "during + فترة أو شهر: during the month of October.", "id": 25}, {"s": "g", "p": null, "q": "If I cared what people think, I ……………a very boring life.", "o": ["Would have", "Will have", "Had", "Would have had"], "a": 0, "e": "الشرط التاني: If + past simple (cared) → would + مصدر (would have).", "id": 26}, {"s": "g", "p": null, "q": "Animals are not similar. ……… birds have lightweight bones", "o": ["In addition", "first of all", "for instance", "however"], "a": 2, "e": "for instance = على سبيل المثال، وبندي هنا مثال على الحيوانات.", "id": 27}, {"s": "g", "p": null, "q": "Angela ……. drive to work last week", "o": ["Dosen't", "didn't", "isn't"], "a": 1, "e": "last week → ماضي بسيط، فالنفي didn't + مصدر.", "id": 28}, {"s": "g", "p": null, "q": "Sara is a great writer, in her latest book, she has woven a strong ………………filled with lively anecdotes", "o": ["Narrative", "Narrator", "Character", "Climax"], "a": 0, "e": "narrative = السرد/الرواية نفسها. narrator اللي بيحكي، و character شخصية.", "id": 29}, {"s": "g", "p": null, "q": "Blood pressure and heart rate should be ………….before the treatment offered to any patient", "o": ["Observed", "Measured", "Experiment", "Investigated"], "a": 1, "e": "الضغط ونبض القلب بيتقاسوا: measured. دي تلازم لفظي ثابت.", "id": 30}, {"s": "g", "p": null, "q": "A ………………..is a flat case used for carrying papers and documents", "o": ["Luggage", "Wallet", "Pocket", "Briefcase"], "a": 3, "e": "briefcase = شنطة الملفات المسطحة.", "id": 31}, {"s": "g", "p": null, "q": "The city's …………………ballooned to over 10 million in just a decade.", "o": ["Population", "Innovation", "Exploration", "Migration"], "a": 0, "e": "population = عدد السكان، وهو اللي بيتضخم (ballooned) في عشر سنين.", "id": 32}, {"s": "g", "p": null, "q": "Which sentence is grammatically correct?", "o": ["I might have dropped my phone.", "I have might dropped my phone", "I have might been dropped my phone", "I might have been dropped my phone."], "a": 0, "e": "الترتيب الصح: might + have + p.p. مش «have might».", "id": 33}, {"s": "g", "p": null, "q": "………..they cancel the meeting if it snows?", "o": ["Did", "Do", "Will", "Would"], "a": 2, "e": "سؤال عن المستقبل: Will they cancel…?", "id": 34}, {"s": "g", "p": null, "q": "Research …………………that people infected with covid-19 have experienced mild to moderate illness and can be cured.", "o": ["Have shown", "Has shown", "Is showing", "Show"], "a": 1, "e": "research اسم غير معدود، فالفاعل مفرد → has shown.", "id": 35}, {"s": "g", "p": null, "q": "Sara had a new collection of novels, …………?", "o": ["Hadn't she", "Had she", "Didn't she", "Did she"], "a": 0, "e": "هنا had فعل ملكية (كانت عندها) مش فعل مساعد، فالتاج: hadn't she.", "id": 36}, {"s": "g", "p": null, "q": "As usual, the cabin …………………of the plan must instruct everyone to remain seated while the plan is taking off or landing", "o": ["Pilot", "Cockpit", "Crew", "Character"], "a": 2, "e": "crew = طاقم الطيارة اللي بيدّي التعليمات. أما cockpit فهو المكان نفسه.", "id": 37}, {"s": "g", "p": null, "q": "The area in a plane, boat or racing car where the pilot or driver sits is known as …..", "o": ["Hijack", "Cockpit", "Engine", "Cabin"], "a": 1, "e": "cockpit = كابينة القيادة.", "id": 38}, {"s": "g", "p": null, "q": "If I were you, I ………..sign the contract", "o": ["Wouldn't", "Won't", "Wouldn't have", "Will"], "a": 0, "e": "If I were you (شرط تاني) → wouldn't + مصدر.", "id": 39}, {"s": "g", "p": null, "q": "Choose the correct comparative form of the adjective 'good'", "o": ["Goodest", "Most good", "Better", "Gooder"], "a": 2, "e": "good صفة شاذة: good → better → best.", "id": 40}, {"s": "g", "p": null, "q": "Quite often, most stories ……………happily", "o": ["Have ended", "End", "Are ending", "Will end"], "a": 1, "e": "حقيقة عامة وعادة متكررة (quite often) → present simple: end.", "id": 41}, {"s": "g", "p": null, "q": "Your watch says a different time from mine. One of them …………….. be wrong.", "o": ["Must", "Might", "Can't", "Won't"], "a": 0, "e": "استنتاج قوي: لازم واحد منهم يكون غلط → must be wrong.", "id": 42}, {"s": "g", "p": null, "q": "Which sentence uses the definite article (the) correctly:", "o": ["I enjoy reading the books every day", "There is the mountain behind our house", "My favorite food is the pizza", "The earth orbits the sun"], "a": 3, "e": "the بنستخدمها مع الحاجات الفريدة: the earth, the sun. الباقي كلام عام مش محتاج the.", "id": 43}, {"s": "g", "p": null, "q": "The book's powerful climax ……. the murder of fatima and her husband in a car accident", "o": ["Is", "were", "will be", "has"], "a": 0, "e": "climax مفرد → is. و were بتيجي مع الجمع.", "id": 44}, {"s": "g", "p": null, "q": "The bride in china, opposite to our traditions,… a black dress on her wedding", "o": ["Wore", "wears", "is wearing", "is going to wear"], "a": 1, "e": "الكلام عن عادة أو تقليد ثابت → present simple: wears.", "id": 45}, {"s": "g", "p": null, "q": "If it ….. tomorrow, will you stay indoors?", "o": ["Rains", "will rain", "rained"], "a": 0, "e": "الشرط الأول: بعد if بنستخدم مضارع بسيط مش will: if it rains.", "id": 46}, {"s": "g", "p": null, "q": "The book….. by a famous writer in 1990", "o": ["Is written", "was written", "wrote", "writes"], "a": 1, "e": "مبني للمجهول في الماضي: was written. وسنة 1990 ماضي.", "id": 47}, {"s": "g", "p": null, "q": "I don't like this place. Is there….. cafe around here we could go to?", "o": ["Another", "others", "some", "other"], "a": 0, "e": "another + اسم مفرد = كافيه تاني. و others بتيجي لوحدها للجمع.", "id": 48}, {"s": "g", "p": null, "q": "The concert ended……….midnight", "o": ["On", "in", "at", "within"], "a": 2, "e": "at + وقت محدد: at midnight.", "id": 49}, {"s": "g", "p": null, "q": "Is TV watched in mondays? The mistake in the question is in….", "o": ["Spelling", "preposition", "tense"], "a": 1, "e": "الغلط في حرف الجر: الصح on Mondays مش in Mondays.", "id": 50}, {"s": "g", "p": null, "q": "In addition to …… books on justice", "o": ["Read", "reading", "reads"], "a": 1, "e": "in addition to + V-ing: in addition to reading.", "id": 51}, {"s": "g", "p": null, "q": "I'm tired we……. for over an hour", "o": ["Has walked", "have walked", "walk"], "a": 1, "e": "for + مدة زمنية → present perfect: have walked (الفاعل we).", "id": 52}, {"s": "g", "p": null, "q": "It ………. (that) the project will last four years", "o": ["Estimate", "estimated", "is estimated"], "a": 2, "e": "التركيب المجهول: It is estimated that = من المقدَّر إن.", "id": 53}, {"s": "g", "p": null, "q": "As soon as the police arrived the attacker….. the scene", "o": ["Flees", "will flee", "fled"], "a": 2, "e": "as soon as + ماضي، فالحدث التاني كمان ماضي بسيط: fled.", "id": 54}, {"s": "g", "p": null, "q": "The……. of the titanic shipwreck is still the most climatic moment in the movie", "o": ["Character", "scene", "narrative"], "a": 1, "e": "scene = المشهد. و shipwreck = غرق السفينة.", "id": 55}, {"s": "g", "p": null, "q": "The ……. journey took longer than expected because our car broke down", "o": ["Go", "away", "return", "went"], "a": 2, "e": "return journey = رحلة العودة. محتاجين صفة قبل كلمة journey.", "id": 56}, {"s": "brain", "p": "brain", "q": "1-Which sentence best describes the main idea of the passage?", "o": ["Scientists have not been able to solve all the mysteries of the brain.", "Our thinking, remembering, and communicating abilities originate in the brain,", "Scientists now know the certain aspects of language are housed in different areas of the brain."], "a": 1, "e": "الفكرة العامة: قدراتنا في التفكير والتذكر والتواصل مصدرها المخ. الاختيارين التانيين تفاصيل جزئية.", "id": 57}, {"s": "brain", "p": "brain", "q": "2-Why are scientists still studying the brain?", "o": ["To find which parts of the brain are responsible for different aspects of learning, memory and language", "To understand the role each hemisphere plays", "To understand how leaning happens"], "a": 2, "e": "الفقرة بتقول: لسه ما اكتشفوش بالظبط إزاي التعلم بيحصل (how learning takes place).", "id": 58}, {"s": "brain", "p": "brain", "q": "3- Playing tennis is a skill stored in the:", "o": ["Long-term memory", "Short-term memory", "Left hemisphere"], "a": 0, "e": "المهارات زي سواقة العربية كل يوم أو لعب التنس محفوظة في long-term memory.", "id": 59}, {"s": "brain", "p": "brain", "q": "4-What is the function of Broca's area?", "o": ["It deals with language production", "It deals with language comprehension", "It deals with connecting correct meanings to words"], "a": 0, "e": "Broca's area في الفص الجبهي: الشخص لسه بيفهم، بس عنده صعوبة كبيرة في إنتاج الكلام.", "id": 60}, {"s": "brain", "p": "brain", "q": "5- A person with a damage in Wernicke's area would have a problem in:", "o": ["Language production", "Speaking fluently", "Sentence structure"], "a": 2, "e": "Wernicke: بيتكلم بطلاقة لكن مش بيربط المعاني صح ولا يرتب الكلمات، يعني مشكلة في تركيب الجملة.", "id": 61}, {"s": "brain", "p": "brain", "q": "6- The brain is a heavy organ.", "o": ["TRUE", "FALSE"], "a": 1, "e": "النص بيقول وزنه أقل من 2.2 باوند (حوالي كيلو) → مش عضو تقيل.", "id": 62}, {"s": "brain", "p": "brain", "q": "7-Wernicke's area is related to our comprehension skills", "o": ["TRUE", "FALSE"], "a": 0, "e": "Wernicke مرتبط بالفهم: صاحب الضرر فيه مش بيربط المعاني الصح بالكلمات.", "id": 63}, {"s": "brain", "p": "brain", "q": "8- Math is a function of the right hemisphere.", "o": ["TRUE", "FALSE"], "a": 1, "e": "الرياضة قواعد ومنطق → left hemisphere. النصف اليمين للعواطف والألوان والذاكرة الطويلة.", "id": 64}, {"s": "brain", "p": "brain", "q": "9- A patient with damage in the frontal lobe would have a problem in understanding language.", "o": ["TRUE", "FALSE"], "a": 1, "e": "الـ frontal lobe فيه Broca → المشكلة في إنتاج الكلام مش في فهمه. المريض لسه بيفهم.", "id": 65}, {"s": "brain", "p": "brain", "q": "10- The brain is only made up of two hemispheres.", "o": ["TRUE", "FALSE"], "a": 0, "e": "حسب النص: المخ نصفتين، يمين وشمال، وبيلعبوا أدوار مهمة في التعلم والتواصل.", "id": 66}, {"s": "chocolate", "p": "chocolate", "q": "Hernan Cortes introduced chocolate to Europe.", "o": ["True", "False"], "a": 0, "e": "النص: الإسباني Hernan Cortés جاب الشوكولاتة لإسبانيا سنة 1528.", "id": 67}, {"s": "chocolate", "p": "chocolate", "q": "Chocolate as we know it appeared around the year 1828.", "o": ["True", "False"], "a": 0, "e": "1528 + «three hundred years later» = حوالي 1828، لما عالم هولندي اتعلم يعملها حلوى.", "id": 68}, {"s": "chocolate", "p": "chocolate", "q": "The passage lists three reasons why chocolate is a world favorite.", "o": ["True", "False"], "a": 0, "e": "الفقرة (3) بتدي تلات أسباب: الطعم الغني، الخلط بمكونات زي الفاكهة والمكسرات، والأشكال الزخرفية.", "id": 69}, {"s": "chocolate", "p": "chocolate", "q": "The word [industry] means:", "o": ["Business", "Factory", "Produce"], "a": 0, "e": "industry = صناعة/بيزنس. و«multi-billion dollar industry» = صناعة بمليارات الدولارات.", "id": 70}, {"s": "chocolate", "p": "chocolate", "q": "The word [ceremonies] means:", "o": ["Festivals", "Occasions", "Circumstances"], "a": 1, "e": "ceremonies = مناسبات (زي الأفراح) → occasions.", "id": 71}, {"s": "chocolate", "p": "chocolate", "q": "Until the 16th century, the American people", "o": ["Offered chocolate candy in marriages", "Drank chocolate in different occasions", "Used the chocolate as a decorative tree"], "a": 1, "e": "قبل القرن 16 كانوا بيشربوا الشوكولاتة في المناسبات، مش حلوى ولا شجرة زينة.", "id": 72}, {"s": "chocolate", "p": "chocolate", "q": "Scientist believe chocolate lowers stress because", "o": ["Chocolate contains phenylethylamine", "Chocolate reminds people of the comfort they received from their mothers", "Chocolate gives people quick energy"], "a": 0, "e": "العلماء (physical scientists) قالوا إن مادة phenyl ethylamine اللي فيها هي اللي بتقلل التوتر.", "id": 73}, {"s": "chocolate", "p": "chocolate", "q": "The pronoun [it] in paragraph 1 refers to:", "o": ["Chocolate", "Beans", "Plant"], "a": 0, "e": "«brought it to Spain» → اللي اتنقل لإسبانيا هي الشوكولاتة.", "id": 74}, {"s": "la", "p": "la", "q": "Q1) What is the passage mainly about?", "o": ["The growth of cities in the United States in the early 1900's", "The development of the Southern California oil fields", "Factors contributing to the growth of Los Angeles", "Industry and city planning in Los Angeles"], "a": 2, "e": "الفكرة العامة: العوامل اللي ساعدت على نمو لوس أنجلوس.", "id": 75}, {"s": "la", "p": "la", "q": "Q2) The author characterizes the growth of new large cities in the United States after 1900 as resulting primarily from:", "o": ["new economic conditions", "images of cities shown in movies", "new agricultural techniques", "a large migrant population"], "a": 0, "e": "النص: «reflected basic changes in the economy» → ظروف اقتصادية جديدة.", "id": 76}, {"s": "la", "p": "la", "q": "Q3) The phrase \"meteoric rise\" paragraph 2 is closest in meaning to:", "o": ["came up fast", "became famous", "was controversial", "was methodical"], "a": 0, "e": "meteoric = زي الشهاب، يعني صعود سريع جدًا → came up fast.", "id": 77}, {"s": "la", "p": "la", "q": "Q4) The word 'it' in paragraph 2 refers to:", "o": ["Los Angeles", "good life", "Hollywood", "agricultural potential"], "a": 2, "e": "«Hollywood not only supplied jobs; it disseminated an image…» → it = Hollywood.", "id": 78}, {"s": "la", "p": "la", "q": "Q5) According to the passage, the most important factor in the development of agriculture around Los Angeles was the:", "o": ["influx of \"new residents to agricultural areas near the city", "construction of an aqueduct", "expansion of transportation facilities", "development of new connections to the city's natural harbor"], "a": 1, "e": "الأرض الزراعية كانت قوية «if water for irrigation could be found»، فبنوا قناة (aqueduct) بطول 225 ميل.", "id": 79}, {"s": "la", "p": "la", "q": "Q6) It can be inferred from the passage that in 1930 the greatest number of people in the Los Angeles area were employed in:", "o": ["farming", "oil refining", "automobile manufacturing", "the motion picture industry"], "a": 2, "e": "النص: أهم صناعة قدرت نمو لوس أنجلوس كانت «directly linked to the automobile» → صناعة السيارات.", "id": 80}, {"s": "la", "p": "la", "q": "Q7) According to the passage, the Southern California oil fields were initially exploited due to:", "o": ["the fuel requirements of Los Angeles' rail system", "an increase in the use of gasoline engines in North America", "a desire to put unproductive desert land to good use", "innovative planning on the part of the city founders"], "a": 1, "e": "«The demand for petroleum to fuel gasoline engines led to the opening of … oil fields».", "id": 81}, {"s": "la", "p": "la", "q": "Q8) The phrase \"apace with\" in paragraph 3 is closest in meaning to:", "o": ["anew with", "apart from", "as fast as", "at the middle of"], "a": 2, "e": "apace with = بنفس السرعة → as fast as.", "id": 82}, {"s": "la", "p": "la", "q": "Q9) The downtown business district did not grow along with the city", "o": ["True", "False"], "a": 0, "e": "النص بيقول بالحرف: did not grow apace with the city → True.", "id": 83}, {"s": "la", "p": "la", "q": "Q10) The natural harbor in the city helped to promote the film industry", "o": ["True", "False"], "a": 1, "e": "اللي ساعد الأفلام هو المناخ (climate) اللي خلاهم يصوروا طول السنة، مش الميناء.", "id": 84}, {"s": "stress", "p": "stress", "q": "Q1) The body's response to stress is:", "o": ["Always positive.", "Always negative.", "Sometimes useful."], "a": 2, "e": "النص: في مواقف كتير رد الجسم بيحسّن أداءنا، يعني أحيانًا مفيد. لكن لو استمر يبقى ضار.", "id": 85}, {"s": "stress", "p": "stress", "q": "Q2) The best title for this passage will be:", "o": ["Stressful Situations", "Stress-related Diseases", "Stressful Reactions"], "a": 1, "e": "الموضوع كله عن الأمراض المرتبطة بالتوتر → Stress-related Diseases.", "id": 86}, {"s": "stress", "p": "stress", "q": "Q3) When a person is continuously stressed, the result is:", "o": ["He is more immune to diseases.", "He is more susceptible to diseases.", "He is more alert and energetic"], "a": 1, "e": "التوتر المستمر بيقلل مناعة الجسم → بيبقى أكثر عرضة للأمراض.", "id": 87}, {"s": "stress", "p": "stress", "q": "Q4) The example the writer gives of occupations that demand great psychological demands includes:", "o": ["Assembly-line workers & traffic controllers.", "Assembly-line managers & police officers.", "Police officers and assembly-line workers."], "a": 0, "e": "النص بيقول بالحرف: «from assembly-line workers to air traffic controllers».", "id": 88}, {"s": "stress", "p": "stress", "q": "Q5) Stomach ulcers affect:", "o": ["1 in every 100 persons.", "1 in every 200 persons.", "1 in every 20 persons."], "a": 2, "e": "«affect one out of twenty people» = واحد من كل 20 شخص.", "id": 89}, {"s": "stress", "p": "stress", "q": "Q6) According to the passage, hydrochloric acid helps to:", "o": ["produce ulcers.", "break down food during the digestive process.", "break down the stomach wall during the digestion process."], "a": 1, "e": "طبيعيًا بيساعد على تكسير الطعام في الهضم، لكن الزيادة منه هي اللي بتعمل القرحة.", "id": 90}, {"s": "stress", "p": "stress", "q": "Q7) The word [culprit] in paragraph 2 is closest in meaning to", "o": ["effect", "ulcer", "cause"], "a": 2, "e": "culprit = الجاني/السبب → cause. والتوتر هو السبب.", "id": 91}, {"s": "stress", "p": "stress", "q": "Q8) Workers undergoing a great degree of job-related stress are reported to suffer a great number of diseases.", "o": ["True", "False"], "a": 0, "e": "النص: العمال اللي عندهم أعلى درجة ضغط شغل أكثر عرضة لأمراض كتير.", "id": 92}, {"s": "stress", "p": "stress", "q": "Q9) People who experience great changes and turning points in their lives usually respond positively to stress resulting from these situations.", "o": ["True", "False"], "a": 1, "e": "النص: الناس اللي مروا بتغييرات كبيرة عندهم خطر أعلى للأمراض، مش استجابة إيجابية.", "id": 93}, {"s": "stress", "p": "stress", "q": "Q10) Ulcers are common in people who undergo great psychological changes & demands.", "o": ["True", "False"], "a": 0, "e": "النص: القرحة شائعة عند أصحاب المهن اللي فيها متطلبات نفسية كبيرة.", "id": 94}, {"s": "music", "p": "music", "q": "Q1) What is the main idea of the passage?", "o": ["Music has beneficial effects when used to treat patients suffering from varied medical conditions.", "Many in the medical profession have not yet recognized the healing benefits of music.", "The benefits of music can be attributed to an increase in the general well-being."], "a": 0, "e": "الفكرة العامة: الموسيقى ليها فوايد في علاج حالات طبية مختلفة.", "id": 95}, {"s": "music", "p": "music", "q": "Q2) According to the passage, what effects does music have on patients?", "o": ["Music cures cancer and Alzheimer's disease.", "Music decreases stress and accelerates recovery time.", "Music is the only therapy to decrease pain and improve learning abilities."], "a": 1, "e": "نتيجة الدراسة: التوتر قل، ووقت الشفاء اتحسن، واحتاجوا أدوية أقل.", "id": 96}, {"s": "music", "p": "music", "q": "Q3) Why is music believed to have healing effects?", "o": ["Because it makes people feel happy", "Because music motivates the brain to stimulate the muscles and the organs.", "Both a and b"], "a": 2, "e": "النص بيدّي سببين: الإحساس بالسعادة (general well-being)، وتنشيط المخ للأعصاب والعضلات.", "id": 97}, {"s": "music", "p": "music", "q": "Q4) Why don't many doctors currently prescribe music to their patients?", "o": ["Because the effects of music are mysterious.", "Because science demands facts and hard evidence.", "Because the medical practices of the ancient Greeks can't be trusted."], "a": 1, "e": "العلم عايز أدلة قوية، والتقارير كانت anecdotal (حكايات) مش أدلة علمية.", "id": 98}, {"s": "music", "p": "music", "q": "Q5) The word [therapy] in paragraph 2 means:", "o": ["disease", "trauma", "treatment"], "a": 2, "e": "therapy = علاج → treatment.", "id": 99}, {"s": "music", "p": "music", "q": "Q6) The word [recovery] in paragraph 4 means:", "o": ["feeling better", "feeling joy", "positive approach"], "a": 0, "e": "recovery = التحسن/الشفاء → feeling better.", "id": 100}, {"s": "music", "p": "music", "q": "Q7) Music can cause physical changes to the body which can improve our health.", "o": ["True", "False"], "a": 0, "e": "النص: فيه أدلة متزايدة إن الموسيقى بتعمل تغييرات في الجسم بتحسّن صحتنا.", "id": 101}, {"s": "music", "p": "music", "q": "Q8) Evidence of the healing power of music is subjective and unreliable.", "o": ["True", "False"], "a": 0, "e": "النص: التقارير كانت مبنية على anecdotal evidence، يعني أدلة شخصية مش علمية.", "id": 102}, {"s": "music", "p": "music", "q": "Q9) That music helps stimulate the brain and sends electrical messages to the muscles and limbs is a fact.", "o": ["True", "False"], "a": 1, "e": "النص بيقول «It has been suggested» — يعني اقتراح مش حقيقة مثبتة.", "id": 103}, {"s": "music", "p": "music", "q": "Q10) Doctors prescribe music for students with learning abilities.", "o": ["True", "False"], "a": 1, "e": "النص بيقول ممكن في المستقبل يوصفوا موسيقى، لكن دلوقتي لأ.", "id": 104}];
-const PASSAGES = {"brain": {"title": "The Human Brain", "text": "The brain is the most complicated organ in our bodies. Our thinking, remembering, and communicating abilities. originate in this small mass. It is difficult to imagine that this small gray organ, which weighs less than 2.2 pounds (1 kilo), is so important, but scientists have shown that the human brain is the most complex organ of the body.\nScientists have not been able to solve all the mysteries of the brain. They still have not discovered exactly how learning takes place. However, they have made some progress. They have found that certain parts of the brain are responsible for different aspects of learning, memory, and language.\nRecent studies indicate that the two halves of the brain - the right hemisphere and the left hemisphere - play extremely important roles in learning and communicating. The left hemisphere deals with rules, lists of information, and short-term memory. Short-term memory is what we use to remember a telephone number long enough to call someone after we look it up. In contrast, the right hemisphere deals with feelings, colors, and long-term memory. Long-term memory is what we use when we drive a car each day or remember how to get to work.\nScientists now know that certain aspects of language are housed in different areas of the brain. If these areas are damaged, language production and comprehension are affected. A person with damage in Broca's area, in the frontal lobe, can still understand language but has great difficulty producing it. A person with damage in Wernicke's area, in the temporal lobe, can speak easily and fluently, but cannot attach correct meanings to words or put them in correct order. As research continues, scientists will identify more connections between language and the brain in their search to understand what it is that makes us uniquely human."}, "chocolate": {"title": "Chocolate: A World Favorite", "text": "(1) Chocolate, one of the most popular foods in the world, has a history as rich as its flavor. Chocolate comes from the beans of the cacao tree, a plant that has grown in the Americas for at least 4,000 years. As long ago as the twelfth century, Indian families drank chocolate at marriages and other ceremonies. However, chocolate was not known in Europe until 1528, when the Spanish explorer Hernan Cortés brought it to Spain.\n(2) Drinking chocolate soon became popular in Spain and quickly spread to the rest of Europe. Three hundred years later, a scientist in Holland learned how to make chocolate into candy. As the years passed, people in countries such as Belgium, Switzerland, and England began to make many kinds of chocolate candy. Today the making of chocolate is a multi-billion dollar industry.\n(3) There are many reasons why chocolate is so popular. People like its rich, delicious flavor. Some people think that chocolate is even better when combined with other ingredients, such as fruit and nuts. Also, candy makers can make chocolate into decorative shapes, from flowers and arts to animals, and even to huge statues that weigh as much as 220 pounds (100 kg).\n(4) In addition, eating chocolate has helpful physical effects. The sugar and fat in chocolate give people quick energy. This is why mountain climbers often carry chocolate them. For this same reason, people like to have a candy bar when they're feeling tired.\n(5) Eating chocolate has mental effects, too. Many people crave chocolate in times of stress or emotional upset. Some psychologists explain that people associate chocolate with the happy times of their childhoods. The taste of chocolate reminds them of the food and comfort they received from their mothers. However, physical scientists have developed another explanation. They say that one ingredient of chocolate, phenyl ethylamine, seems to lower stress.\n(6) There is no doubt that chocolate, with its unique physical and psychological effects and its unmatched flavor, is one of the world's favorite foods."}, "la": {"title": "Los Angeles", "text": "1. In 1900 the United States had only three cities with more than a million residents: New York, Chicago, and Philadelphia. By 1930, it had ten giant metropolises. The newer ones experienced remarkable growth, which reflected basic changes in the economy. The population of Los Angeles (114,000 in 1900) rose spectacularly in the early decades of the twentieth century, increasing a dramatic 1,400 percent from 1900 to 1930.\n2. A number of circumstances contributed to the meteoric rise of Los Angeles. The agricultural potential of the area was enormous if water for irrigation could be found, and the city founders had the vision and dating to obtain it by constructing a 225-mile aqueduct, completed in 1913, to tap the water of the Owens River. The city had a superb natural harbor, as well as excellent rail connections. The climate made it possible to shoot motion pictures year-round; hence Hollywood. Hollywood not only supplied jobs; it disseminated an image of the good life in Southern California on screens all across the nation. The most important single industry powering the growth of Los Angeles, however, was directly linked to the automobile. The demand for petroleum to fuel gasoline engines led to the opening of the Southern California oil fields, and made Los Angeles North America's greatest refining center.\n3. Los Angeles was a product of the auto age in another sense as well: its distinctive spatial organization depended on widespread private ownership of automobiles. Los Angeles was a decentralized metropolis, sprawling across the desert landscape over an area of 400 square miles. It was a city without a real center. The downtown business district did not grow apace with the city as a whole, and the rapid transit system designed to link the center with outlying areas withered away from disuse. Approximately 800,000 cars were registered in Los Angeles County in 1930, one per 2.7 residents. Some visitors from the east coast were dismayed at the endless urban sprawl and dismissed Los Angeles as a mere collection of suburbs in search of a city. But the freedom and mobility of a city built on wheels attracted floods of migrants to the city."}, "stress": {"title": "Stress", "text": "In many stressful situations, the body's response can improve our performance – we become more energetic, more alert, and better able to take effective action. But when stress is encountered continually, the body's reactions are more likely to be harmful than helpful to us. The production of stress- related hormones seem to make people more susceptible to heart disease. Stress reactions can reduce the disease- fighting effectiveness of the body's immune system, thereby increasing susceptibility to illnesses ranging from colds to cancer. Other diseases that can result at least in part from stress include arthritis, asthma, migraine headaches, and ulcers. Workers who experience the greatest degree of job pressure have been found to be especially likely to suffer from a large number of illnesses. Moreover, many studies have shown that people who have experienced major changes in their lives are at unusually high risk for a variety of illnesses.\nAs an example of stress-included illness, take the case of stomach ulcers, small lesions in the stomach wall that affect one out of twenty people at some point in their lives. Ulcers are a common disorder among people who work in occupations that make heavy psychological demands, from assembly- line workers to air traffic controllers. In many cases, stress is the [culprit]. Stress leads to increased secretion of hydrochloric acid in the stomach. Hydrochloric acid normally helps to break down foods during digestion, but in excess amounts it can eat away at the stomach lining, producing ulcers.\nStress may also contribute to disease in less direct ways, by influencing moods and behavior. People under stress may become anxious or depressed. In addition, people are more likely to pay attention to certain aches and pains when they are under stress and to decide that they are \"sick.\" If the person were not under stress, the same bodily sensations might not be perceived as symptoms and the person might continue to feel \"well.\" Some researchers have suggested that assuming the role of a \"sick person\" is one way in which certain people try to cope with stress (Cohen, 1979). Instead of dealing with the stressful situation directly, these people fall sick. After all, it is often more acceptable in our society to be sick and to seek medical help than it is to admit that one cannot cope with the stresses of life."}, "music": {"title": "Music", "text": "1. A recent study funded by the Wellcome Trust has investigated the connection between the use of music and the recovery of patients suffering from a variety of medical conditions. The study has brought together musicians, health workers, and researchers to find evidence of the beneficial effects music has on health.\n2. Music has long been used to treat patients suffering from different problems. In 400 BCE, its healing properties were documented by ancient Greeks. More recently, in both world wars in the last century, medical workers used music [therapy] with people suffering from trauma. Currently, it is used as a treatment for many diseases, such as cancer and Alzheimer's disease, and it has also been used with patients with long-term pain and learning disabilities.\n3. There is growing evidence that music can cause physical changes to the body which can improve our health. In the Wellcome Trust study, which took place over three years at the Chelsea and Westminster hospital in London, patients were asked to listen to musical performances. As a result, it was found that stress levels were significantly reduced, recovery times were improved, and fewer drugs were needed.\n4. These very positive results are partly due to general well-being. It is already accepted that when people feel happy and have a positive approach to life, they are more likely to feel better and recover from disease quickly. Music increases this feeling of joy and adds to the [recovery] process.\n5. However, not all these benefits can be attributed to an increase in general well-being. Music has other effects which have not yet been understood. According to Professor Robertson, a scientist and musician, some effects of music are mysterious and are, therefore, being investigated further. It has been suggested that the sounds and rhythms of music help stimulate the brain and send electrical messages to the muscles and limbs.\n6. Science, however, demands facts and hard evidence. Many in the medical profession have not yet recognized the healing benefits of music, since reports have been based mainly on anecdotal evidence. These new studies could provide proof to medical practitioners that music is a suitable treatment for many conditions. One day doctors may even 'prescribe' music, but that could be a long time in the future."}};
-const LABELS = {"g": "قواعد ومفردات", "brain": "قطعة 1 · The Human Brain", "chocolate": "قطعة 2 · Chocolate", "la": "قطعة 3 · Los Angeles", "stress": "قطعة 4 · Stress", "music": "قطعة 5 · Music"};
+(function () {
+    var SECTIONS = DATA.SECTIONS, DICT = DATA.DICT, EXP = DATA.EXP || {};
 
-const $ = id => document.getElementById(id);
-const STORE_KEY = 'el111_quiz_progress_v1';
-const KEYS = ['A','B','C','D','E'];
-const TOTAL = QUESTIONS.length;
+    var STEPS = [];
+    SECTIONS.forEach(function (s, si) {
+        if (s.paras && s.paras.length) STEPS.push({ kind: 'passage', si: si });
+        s.questions.forEach(function (_, qi) { STEPS.push({ kind: 'q', si: si, qi: qi }); });
+    });
+    var TOTAL = SECTIONS.reduce(function (n, s) { return n + s.questions.length; }, 0);
+    var QSTEP = {};
+    STEPS.forEach(function (st, i) { if (st.kind === 'q') QSTEP[SECTIONS[st.si].id + ':' + st.qi] = i; });
 
-let S = null;
+    var SUF = [["'s", ""], ["n't", ""], ["'ll", ""], ["'re", ""], ["'ve", ""], ["'d", ""],
+        ['ies', 'y'], ['es', ''], ['s', ''], ['ed', ''], ['ed', 'e'], ['ing', ''], ['ing', 'e'], ['ly', ''], ['er', ''], ['est', '']];
 
-function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
-function rich(s){
-  return esc(s).replace(/[A-Za-z][A-Za-z0-9'\u2019\-\.,:\/]*(?: [A-Za-z0-9'\u2019\-\.,:\/]+)*/g, m => ' ' + m + ' ');
-}
-function shuffle(a){
-  for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
-  return a;
-}
-
-/* ---------- state ---------- */
-function freshState(){
-  return {v:1, order: shuffle(QUESTIONS.map((_,i)=>i)), ans:{}, idx:0, done:false, ts:Date.now()};
-}
-function save(){
-  if(!S) return;
-  try{ S.ts = Date.now(); localStorage.setItem(STORE_KEY, JSON.stringify(S)); }catch(e){}
-}
-function loadSaved(){
-  try{
-    const raw = localStorage.getItem(STORE_KEY);
-    if(!raw) return null;
-    const st = JSON.parse(raw);
-    if(!st || !Array.isArray(st.order) || st.order.length !== TOTAL) return null;
-    const seen = {};
-    for(const k of st.order){
-      if(!Number.isInteger(k) || k<0 || k>=TOTAL || seen[k]) return null;
-      seen[k] = 1;
+    function lookup(raw) {
+        var x = String(raw).toLowerCase().replace(/[\u2019]/g, "'").replace(/^[^a-z]+|[^a-z']+$/g, '');
+        if (!x) return null;
+        var tries = [x];
+        SUF.forEach(function (p) {
+            if (x.length > p[0].length + 2 && x.slice(x.length - p[0].length) === p[0]) {
+                tries.push(x.slice(0, x.length - p[0].length) + p[1]);
+            }
+        });
+        if (x.indexOf('-') >= 0) x.split('-').forEach(function (p) { if (p) tries.push(p); });
+        if (x.indexOf("'") >= 0) tries.push(x.split("'")[0]);
+        for (var i = 0; i < tries.length; i++) if (DICT[tries[i]]) return DICT[tries[i]];
+        return null;
     }
-    if(!st.ans || typeof st.ans !== 'object') st.ans = {};
-    const clean = {};
-    Object.keys(st.ans).forEach(k => {
-      const pos = +k, v = st.ans[k];
-      if(Number.isInteger(pos) && pos>=0 && pos<TOTAL && Number.isInteger(v) && v>=0 && v < QUESTIONS[st.order[pos]].o.length) clean[pos] = v;
+
+    function esc(s) {
+        return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    var uid = 0;
+    /* Arabic sentence with English runs kept in reading order */
+    function rich(text) {
+        var parts = String(text == null ? '' : text).split(/([A-Za-z\u00C0-\u024F][A-Za-z0-9\u00C0-\u024F'\u2019\-.,:\/]*(?: [A-Za-z0-9\u00C0-\u024F'\u2019\-.,:\/]+)*)/g);
+        return parts.map(function (p) {
+            if (/^[A-Za-z]/.test(p)) return '<bdi>' + esc(p) + '</bdi>';
+            return esc(p);
+        }).join('');
+    }
+    function wordsHTML(text) {
+        var parts = String(text == null ? '' : text).split(/([A-Za-z\u00C0-\u024F][A-Za-z\u00C0-\u024F'\u2019-]*)/g);
+        return parts.map(function (p) {
+            if (/^[A-Za-z\u00C0-\u024F]/.test(p)) {
+                uid++;
+                return '<button type="button" class="el112-w" data-w="' + esc(p) + '" data-k="w' + uid + '">' + esc(p) + '</button>';
+            }
+            return esc(p);
+        }).join('');
+    }
+
+    function wordPop(word) {
+        var m = lookup(word);
+        return '<span class="el112-pop"><b>' + esc(word) + '</b><span>' + (m ? esc(m) : 'مش في القاموس المحلي') + '</span>' +
+            '<a href="https://translate.google.com/?sl=en&amp;tl=ar&amp;text=' + encodeURIComponent(word) + '" target="_blank" rel="noopener noreferrer">ترجمة جوجل</a>' +
+            '<button type="button" class="el112-x" data-x="1">×</button></span>';
+    }
+
+    function phrasePop(text) {
+        var seen = {};
+        var words = (String(text).match(/[A-Za-z][A-Za-z'\u2019-]*/g) || []).filter(function (w) {
+            var k = w.toLowerCase();
+            if (seen[k]) return false;
+            seen[k] = true;
+            return true;
+        });
+        var rows = words.map(function (w) {
+            var m = lookup(w);
+            return '<span class="el112-row"><b>' + esc(w) + '</b><span>' + (m ? esc(m) : '—') + '</span></span>';
+        }).join('');
+        return '<span class="el112-pop el112-pop-ltr">' + rows + '<button type="button" class="el112-x" data-x="1">×</button></span>';
+    }
+
+    var LS_POS = 'el111v2.pos.v1', LS_ANS = 'el111v2.ans.v1', LS_PB = 'el111v2.pbox.v1', LS_OLD = 'el111_quiz_progress_v1';
+    var pos = 0, ans = {}, grid = false, openWord = null, openAsk = null, showP = true, hitPara = null;
+
+    try {
+        if (localStorage.getItem(LS_PB) === '0') showP = false;
+    } catch (e) { }
+
+    function saveShow() {
+        try { localStorage.setItem(LS_PB, showP ? '1' : '0'); } catch (e) { }
+    }
+
+    try {
+        var sp = localStorage.getItem(LS_POS);
+        if (sp !== null && sp !== undefined) pos = parseInt(sp, 10) || 0;
+    } catch (e) { }
+    try {
+        var sa = localStorage.getItem(LS_ANS);
+        if (sa) ans = JSON.parse(sa) || {};
+    } catch (e) { }
+    if (typeof ans !== 'object' || ans === null) ans = {};
+
+    /* carry over progress saved by the older version of this quiz */
+    function migrateOld() {
+        var raw = null;
+        try { raw = localStorage.getItem(LS_OLD); } catch (e) { return; }
+        if (!raw) return;
+        var old;
+        try { old = JSON.parse(raw); } catch (e) { return; }
+        if (!old || !old.order || old.order.length !== TOTAL) return;
+        var moved = 0;
+        Object.keys(old.ans || {}).forEach(function (k) {
+            var p = +k, v = old.ans[k], qIndex = old.order[p];
+            if (!Number.isInteger(p) || p < 0 || p >= TOTAL) return;
+            var sec = SECTIONS[0], qi = -1, seen = 0;
+            for (var i = 0; i < SECTIONS.length; i++) {
+                if (qIndex < seen + SECTIONS[i].questions.length) { sec = SECTIONS[i]; qi = qIndex - seen; break; }
+                seen += SECTIONS[i].questions.length;
+            }
+            if (qi < 0) return;
+            var key = sec.id + ':' + qi;
+            if (!Number.isInteger(v) || v < 0 || v >= sec.questions[qi].opts.length) return;
+            if (ans[key] === undefined) { ans[key] = v; moved++; }
+        });
+        if (Number.isInteger(old.idx) && old.idx >= 0 && old.idx < old.order.length) {
+            var oq = old.order[old.idx], osec = SECTIONS[0], oqi = 0, oseen = 0;
+            for (var j = 0; j < SECTIONS.length; j++) {
+                if (oq < oseen + SECTIONS[j].questions.length) { osec = SECTIONS[j]; oqi = oq - oseen; break; }
+                oseen += SECTIONS[j].questions.length;
+            }
+            var stp = QSTEP[osec.id + ':' + oqi];
+            if (stp !== undefined && stp > pos) pos = stp;
+        }
+        if (moved) save();
+    }
+
+    function save() {
+        try {
+            localStorage.setItem(LS_POS, String(pos));
+            localStorage.setItem(LS_ANS, JSON.stringify(ans));
+        } catch (e) { }
+    }
+
+    function stats() {
+        var ok = 0, bad = 0, wrong = [];
+        SECTIONS.forEach(function (s) {
+            s.questions.forEach(function (q, qi) {
+                var a = ans[s.id + ':' + qi];
+                if (a === undefined) return;
+                if (a === q.ans) ok++; else { bad++; wrong.push({ s: s, qi: qi, q: q, picked: a }); }
+            });
+        });
+        return { ok: ok, bad: bad, done: ok + bad, wrong: wrong };
+    }
+
+    function passageBox(si, withToggle) {
+        var s = SECTIONS[si], ps = s.paras || [];
+        var open = !withToggle || showP;
+        var jumps = ps.map(function (_, i) {
+            return '<button type="button" class="el112-jb" data-pj="' + (i + 1) + '">' + (i + 1) + '</button>';
+        }).join('');
+        var body = ps.map(function (p, i) {
+            return '<div class="el112-par" data-pn="' + (i + 1) + '">' +
+                '<span class="el112-pn">' + (i + 1) + '</span>' +
+                '<div class="el112-ptx el112-passage">' + wordsHTML(p) + '</div></div>';
+        }).join('');
+        return '<div class="el112-pbox">' +
+            '<div class="el112-phead">' +
+            '<span class="el112-pcount">القطعة · ' + ps.length + ' فقرات مرقّمة</span>' +
+            (withToggle ? '<button type="button" class="el112-ptog" data-ptog="1">' + (showP ? 'إخفاء' : 'إظهار') + '</button>' : '') +
+            '</div>' +
+            (open
+                ? '<div class="el112-pjump">' + jumps + '</div><div class="el112-pbody' + (withToggle ? ' clip' : '') + '" data-pbody="1">' + body + '</div>' + (withToggle ? '<div class="el112-fade"></div>' : '')
+                : '') +
+            '</div>';
+    }
+
+    function applyJump() {
+        if (hitPara === null) return;
+        var box = app.querySelector('[data-pbody]');
+        if (box) {
+            var el = box.querySelector('[data-pn="' + hitPara + '"]');
+            if (el) {
+                el.classList.add('is-hit');
+                var scrollable = box.scrollHeight > box.clientHeight + 4;
+                if (scrollable) {
+                    var fix = function () {
+                        var top = el.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - 4;
+                        box.scrollTop = top > 0 ? top : 0;
+                    };
+                    fix();
+                    setTimeout(fix, 60);
+                    setTimeout(fix, 250);
+                } else {
+                    el.scrollIntoView({ block: 'center' });
+                }
+            }
+        }
+        hitPara = null;
+    }
+
+    var app = document.getElementById('app');
+
+    function secLabel(s, si) {
+        return s.id === 'g' ? 'قواعد ومفردات' : ('قطعة ' + (si));
+    }
+    function chipLabel(s, si) {
+        return s.id === 'g' ? 'قواعد' : ('قطعة ' + (si));
+    }
+
+    function render() {
+        var p = Math.min(Math.max(pos || 0, 0), STEPS.length - 1);
+        var step = STEPS[p];
+        var st = stats();
+        uid = 0;
+
+        var header = '<div class="el112-top"><div class="el112-brand">EL111 · مراجعة الفاينل<span class="el112-by"><span class="el112-mr">MR</span><a class="el112-by-link" href="https://www.linkedin.com/in/mohamed-reda-813201343" target="_blank" rel="noopener" title="Mohamed Reda - Front-End Developer"><b>Mohamed Reda</b><span class="el112-ext" aria-hidden="true">↗</span></a></span></div>' +
+            '<div class="el112-count"><span>صح <b>' + st.ok + '</b></span><span>غلط <b>' + st.bad + '</b></span><span><b>' + st.done + '</b>/' + TOTAL + '</span></div></div>' +
+            '<div class="el112-bar"><i style="width:' + Math.round(100 * st.done / TOTAL) + '%"></i></div>';
+
+        var chips = '<div class="el112-chips">' + SECTIONS.map(function (s, si) {
+            var on = step.si === si ? ' on' : '';
+            return '<button type="button" class="el112-cbtn' + on + '" data-sec="' + si + '">' + secLabel(s, si) + '</button>';
+        }).join('') + '</div>';
+
+        var body = '';
+        if (step.kind === 'passage') {
+            var s = SECTIONS[step.si];
+            body = '<section class="el112-card">' +
+                '<div class="el112-chip">' + esc(s.sub || '') + '</div>' +
+                '<h2 class="el112-h2">' + esc(s.title) + '</h2>' +
+                '<p class="el112-sub">' + s.questions.length + ' سؤال على القطعة دي · دوس على أي كلمة تشوف معناها</p>' +
+                passageBox(step.si, false) +
+                '<button type="button" class="el112-btn" data-go="' + (p + 1) + '" style="margin-top:12px;width:100%">يلا نحل أسئلة القطعة (' + s.questions.length + ')</button>' +
+                '</section>';
+        } else {
+            var sq = SECTIONS[step.si];
+            var q = sq.questions[step.qi];
+            var key = sq.id + ':' + step.qi;
+            var picked = ans[key];
+            var done = picked !== undefined;
+            var opts = q.opts.map(function (o, i) {
+                var cls = '';
+                if (done) cls = i === q.ans ? ' is-ok' : (i === picked ? ' is-bad' : ' is-dim');
+                var inner = '<span class="el112-k">' + 'ABCD'[i] + '</span><span>' + (done ? wordsHTML(o) : esc(o)) + '</span>';
+                var head = done
+                    ? '<div class="el112-sel">' + inner + '</div>'
+                    : '<button type="button" class="el112-sel" data-opt="' + esc(key) + '" data-i="' + i + '">' + inner + '</button>';
+                return '<div class="el112-opt' + cls + '">' + head + '<button type="button" class="el112-ask" data-ask="' + i + '">؟</button></div>';
+            }).join('');
+            var fb = '';
+            if (done) {
+                fb = picked === q.ans
+                    ? '<p class="el112-fb is-ok">صح ✅</p>'
+                    : '<p class="el112-fb is-bad">غلط ❌ الصح: <b><bdi>' + esc(q.opts[q.ans]) + '</bdi></b></p>';
+            }
+            var expText = EXP[key];
+            var expBox = (done && expText) ? '<div class="el112-exp"><b>ليه؟ </b>' + rich(expText) + '</div>' : '';
+            body = '<section class="el112-card">' +
+                '<div class="el112-chip">' + chipLabel(sq, step.si) + ' · سؤال ' + (step.qi + 1) + ' من ' + sq.questions.length + '</div>' +
+                '<div class="el112-q">' + wordsHTML(q.q) + '</div>' +
+                (sq.paras && sq.paras.length ? passageBox(step.si, true) : '') +
+                '<div class="el112-opts">' + opts + '</div>' + fb + expBox +
+                '</section>';
+        }
+
+        var lastQ = (p === STEPS.length - 1);
+        var nav = '<div class="el112-nav">' +
+            '<button type="button" class="el112-btn ghost" data-go="' + (p - 1) + '"' + (p === 0 ? ' disabled' : '') + '>السابق</button>' +
+            '<span class="el112-mid">' + st.done + ' من ' + TOTAL + '</span>' +
+            (lastQ
+                ? '<button type="button" class="el112-btn" data-summary="1">نتيجتك</button>'
+                : '<button type="button" class="el112-btn" data-go="' + (p + 1) + '">التالي</button>') +
+            '</div>';
+
+        var gridBtn = '<button type="button" class="el112-btn ghost wide" data-grid="1">' + (grid ? 'اقفل شبكة الأسئلة' : 'كل الأسئلة (' + TOTAL + ')') + '</button>';
+
+        var gridHTML = '';
+        if (grid) {
+            var wrongRows = st.wrong.map(function (w, n) {
+                return '<div class="el112-wq"><p class="el112-wqn">' + (n + 1) + ' · ' + secLabel(w.s, SECTIONS.indexOf(w.s)) + ' · سؤال ' + (w.qi + 1) + '</p>' +
+                    '<p class="el112-wqq">' + esc(w.q.q) + '</p>' +
+                    '<p class="el112-wqa">الصح: <b><bdi>' + esc(w.q.opts[w.q.ans]) + '</bdi></b></p>' +
+                    '<div class="el112-exp"><b>ليه؟ </b>' + rich(EXP[w.s.id + ':' + w.qi] || '') + '</div></div>';
+            }).join('');
+            gridHTML = '<div id="summary">' +
+                '<div class="el112-sum"><b>' + st.ok + '</b> صح · <b>' + st.bad + '</b> غلط · جاوبت <b>' + st.done + '</b> من ' + TOTAL + '</div>' +
+                (st.wrong.length ? '<p class="el112-glab">راجع الغلط (' + st.wrong.length + ')</p>' + wrongRows : '<p class="el112-foot">مفيش غلط لحد دلوقتي 👌</p>') +
+                '</div>' +
+                SECTIONS.map(function (s, si) {
+                    var cells = s.questions.map(function (q, qi) {
+                        var a = ans[s.id + ':' + qi];
+                        var cls = a === undefined ? '' : (a === q.ans ? ' ok' : ' bad');
+                        var cur = (step.kind === 'q' && step.si === si && step.qi === qi) ? ' cur' : '';
+                        var idx = QSTEP[s.id + ':' + qi];
+                        return '<button type="button" class="el112-gb' + cls + cur + '" data-go="' + idx + '">' + (qi + 1) + '</button>';
+                    }).join('');
+                    return '<div><div class="el112-glab">' + secLabel(s, si) + '</div><div class="el112-grid">' + cells + '</div></div>';
+                }).join('') +
+                '<button type="button" class="el112-btn ghost wide" data-reset="1">ابدأ من الأول</button>';
+        }
+
+        var foot = '<p class="el112-foot">إجاباتك بتتحفظ على الجهاز ده تلقائي</p>';
+
+        app.innerHTML = '<div class="el112-wrap"><div class="el112-card">' + header + chips + body + nav + gridBtn + gridHTML + foot + '</div></div>';
+
+        if (openWord) {
+            var wEl = app.querySelector('[data-k="' + openWord.key + '"]');
+            if (wEl) wEl.insertAdjacentHTML('afterend', wordPop(openWord.word));
+            else openWord = null;
+        }
+        if (openAsk !== null && step.kind === 'q') {
+            var askEl = app.querySelector('[data-ask="' + openAsk + '"]');
+            var optText = SECTIONS[step.si].questions[step.qi].opts[openAsk];
+            if (askEl && optText) askEl.insertAdjacentHTML('afterend', phrasePop(optText));
+        }
+        applyJump();
+    }
+
+    function go(n) {
+        if (isNaN(n)) return;
+        pos = Math.min(Math.max(n, 0), STEPS.length - 1);
+        grid = false;
+        openWord = null;
+        openAsk = null;
+        save();
+        render();
+        window.scrollTo(0, 0);
+    }
+
+    function answer(key, i) {
+        if (ans[key] !== undefined) return;
+        ans[key] = i;
+        openAsk = null;
+        openWord = null;
+        save();
+        render();
+        var fb = app.querySelector('.el112-fb');
+        if (fb) setTimeout(function () { fb.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 80);
+    }
+
+    app.addEventListener('click', function (ev) {
+        var t = ev.target;
+        if (!t || !t.closest) return;
+        var w = t.closest('[data-w]');
+        if (w) { openWord = { word: w.getAttribute('data-w'), key: w.getAttribute('data-k') }; openAsk = null; render(); return; }
+        var a = t.closest('[data-ask]');
+        if (a) { openAsk = parseInt(a.getAttribute('data-ask'), 10); openWord = null; render(); return; }
+        var x = t.closest('[data-x]');
+        if (x) { openWord = null; openAsk = null; render(); return; }
+        var pt = t.closest('[data-ptog]');
+        if (pt) { showP = !showP; saveShow(); render(); return; }
+        var pj = t.closest('[data-pj]');
+        if (pj) { hitPara = parseInt(pj.getAttribute('data-pj'), 10); showP = true; saveShow(); render(); return; }
+        var o = t.closest('[data-opt]');
+        if (o) { answer(o.getAttribute('data-opt'), parseInt(o.getAttribute('data-i'), 10)); return; }
+        var sec = t.closest('[data-sec]');
+        if (sec) {
+            var si = parseInt(sec.getAttribute('data-sec'), 10);
+            go(STEPS.findIndex(function (z) { return z.si === si; }));
+            return;
+        }
+        var sm = t.closest('[data-summary]');
+        if (sm) {
+            grid = true; render();
+            var sEl = app.querySelector('#summary');
+            if (sEl) sEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            return;
+        }
+        var g = t.closest('[data-go]');
+        if (g) { go(parseInt(g.getAttribute('data-go'), 10)); return; }
+        if (t.closest('[data-grid]')) { grid = !grid; render(); return; }
+        if (t.closest('[data-reset]')) { ans = {}; pos = 0; grid = false; save(); render(); return; }
     });
-    st.ans = clean;
-    if(!Number.isInteger(st.idx) || st.idx<0 || st.idx>=TOTAL) st.idx = 0;
-    st.done = !!st.done;
-    return st;
-  }catch(e){ return null; }
-}
-function clearSaved(){ try{ localStorage.removeItem(STORE_KEY); }catch(e){} }
 
-function stats(){
-  let ok=0, no=0, answeredCount=0; const wrong=[];
-  Object.keys(S.ans).forEach(k => {
-    const pos = +k, q = QUESTIONS[S.order[pos]], p = S.ans[k];
-    answeredCount++;
-    if(p === q.a) ok++; else { no++; wrong.push({pos:pos, q:q}); }
-  });
-  return {ok:ok, no:no, wrong:wrong, answeredCount:answeredCount};
-}
-function pctDone(){
-  const st = stats();
-  return Math.round(st.answeredCount / TOTAL * 100);
-}
-
-/* ---------- views ---------- */
-function showQuiz(){
-  $('resume').classList.add('hidden');
-  $('end').classList.add('hidden');
-  $('quiz').classList.remove('hidden');
-  $('jumpWrap').classList.remove('hidden');
-  document.querySelector('.bottombar').classList.remove('hidden');
-}
-function resumePos(){
-  return (S.ans[S.idx] != null && S.idx < TOTAL - 1) ? S.idx + 1 : S.idx;
-}
-function hasProgress(){
-  return !!S && (S.done || Object.keys(S.ans).length > 0 || S.idx > 0);
-}
-function showResume(){
-  const st = stats();
-  const n = resumePos() + 1;
-  const card = $('resume');
-  let html = '';
-  if(S.done){
-    html = '<p class="big">خلصت الكويز — ' + st.ok + ' / ' + TOTAL + '</p>' +
-           '<p class="sub">جاوبت على كل الأسئلة. تقدر تشوف النتيجة، أو تبدأ من جديد بترتيب جديد.</p>' +
-           '<div class="row"><button class="go" type="button" id="resumeGo">شوف النتيجة</button>' +
-           '<button class="reset" type="button" id="resumeReset">ابدأ من جديد</button></div>';
-  } else {
-    html = '<p class="big">كمّل من سؤال ' + n + '</p>' +
-           '<p class="sub">جاوبت ' + st.answeredCount + ' من ' + TOTAL + ' · صح ' + st.ok + ' · غلط ' + st.no + '</p>' +
-           '<div class="row"><button class="go" type="button" id="resumeGo">يلا نكمّل</button>' +
-           '<button class="reset" type="button" id="resumeReset">ابدأ من جديد</button></div>';
-  }
-  card.innerHTML = html;
-  card.classList.remove('hidden');
-  $('quiz').classList.add('hidden');
-  $('end').classList.add('hidden');
-  $('jumpWrap').classList.add('hidden');
-  document.querySelector('.bottombar').classList.add('hidden');
-
-  $('cNum').textContent = n;
-  $('cTot').textContent = TOTAL;
-  $('cOk').textContent = st.ok;
-  $('cNo').textContent = st.no;
-  $('barFill').style.width = (S.done ? 100 : (resumePos() / TOTAL * 100)) + '%';
-
-  $('resumeGo').addEventListener('click', () => {
-    if(S.done){ showEnd(); }
-    else { S.idx = resumePos(); save(); showQuiz(); render(); updateGrid(); window.scrollTo({top:0, behavior:'instant'}); }
-  });
-  $('resumeReset').addEventListener('click', restart);
-}
-
-function render(){
-  const q = QUESTIONS[S.order[S.idx]];
-  const st = stats();
-  $('chip').textContent = LABELS[q.s] || '';
-  $('cNum').textContent = S.idx + 1;
-  $('cTot').textContent = TOTAL;
-  $('cOk').textContent = st.ok;
-  $('cNo').textContent = st.no;
-  $('barFill').style.width = ((S.idx + (S.ans[S.idx] != null ? 1 : 0)) / TOTAL * 100) + '%';
-  $('qText').textContent = q.q;
-
-  if(q.p && PASSAGES[q.p]){
-    $('pBox').classList.remove('hidden');
-    $('pBox').open = false;
-    $('pTitle').textContent = PASSAGES[q.p].title;
-    $('pText').textContent = PASSAGES[q.p].text;
-  } else {
-    $('pBox').classList.add('hidden');
-  }
-
-  const box = $('opts');
-  box.innerHTML = '';
-  const btns = [];
-  q.o.forEach((text, i) => {
-    const b = document.createElement('button');
-    b.className = 'opt';
-    b.type = 'button';
-    b.innerHTML = '<span class="k">' + KEYS[i] + '</span><span class="tx"></span>';
-    b.querySelector('.tx').textContent = text;
-    b.addEventListener('click', () => pick(i));
-    box.appendChild(b);
-    btns.push(b);
-  });
-
-  const savedPick = S.ans[S.idx];
-  if(savedPick != null){
-    paintAnswer(btns, q, savedPick);
-  } else {
-    $('fb').classList.add('hidden');
-    $('fb').className = 'feedback hidden';
-    $('nextBtn').disabled = true;
-    $('hint').classList.remove('hidden');
-  }
-  $('nextBtn').textContent = (S.idx === TOTAL - 1) ? 'شوف النتيجة' : 'السؤال اللي بعده';
-  $('nextBtn').dataset.restart = '';
-  updateGrid();
-}
-
-function paintAnswer(btns, q, picked, doScroll){
-  const right = q.a;
-  btns.forEach((b, k) => {
-    b.disabled = true;
-    if(k === right) b.classList.add('correct');
-    else if(k === picked) b.classList.add('wrong');
-    else b.classList.add('dim');
-  });
-  const isOk = (picked === right);
-  const fb = $('fb');
-  fb.classList.remove('hidden');
-  fb.className = 'feedback ' + (isOk ? 'ok' : 'bad');
-  $('verdict').textContent = isOk ? '✓ إجابة صح' : '✗ إجابة غلط';
-  $('answerline').innerHTML = 'الإجابة الصح: <span></span>';
-  $('answerline').querySelector('span').textContent = q.o[right];
-  $('explain').innerHTML = rich(q.e);
-  $('nextBtn').disabled = false;
-  $('hint').classList.add('hidden');
-  $('barFill').style.width = ((S.idx + 1) / TOTAL * 100) + '%';
-  if(doScroll){ setTimeout(() => { fb.scrollIntoView({behavior:'smooth', block:'nearest'}); }, 60); }
-}
-
-function pick(i){
-  if(S.ans[S.idx] != null) return;
-  S.ans[S.idx] = i;
-  save();
-  render();
-  const fb = $('fb');
-  setTimeout(() => { fb.scrollIntoView({behavior:'smooth', block:'nearest'}); }, 60);
-}
-
-function next(){
-  if(S.ans[S.idx] == null) return;
-  if(S.idx === TOTAL - 1){ finish(); return; }
-  S.idx++;
-  save();
-  render();
-  window.scrollTo({top:0, behavior:'smooth'});
-}
-
-function jumpTo(n){
-  n = Math.round(Number(n));
-  if(!Number.isFinite(n) || n < 1) return;
-  n = Math.min(TOTAL, n);
-  S.idx = n - 1;
-  S.done = false;
-  save();
-  showQuiz();
-  render();
-  $('jumpNum').value = '';
-  $('gridBox').classList.add('hidden');
-  $('gridBtn').textContent = 'كل الأسئلة';
-  window.scrollTo({top:0, behavior:'smooth'});
-}
-
-function finish(){
-  S.done = true;
-  save();
-  showEnd();
-}
-
-function showEnd(){
-  $('barFill').style.width = '100%';
-  $('quiz').classList.add('hidden');
-  $('end').classList.remove('hidden');
-  $('resume').classList.add('hidden');
-  $('jumpWrap').classList.remove('hidden');
-  document.querySelector('.bottombar').classList.remove('hidden');
-
-  const st = stats();
-  const pct = Math.round(st.ok / TOTAL * 100);
-  $('cNum').textContent = TOTAL;
-  $('cTot').textContent = TOTAL;
-  $('cOk').textContent = st.ok;
-  $('cNo').textContent = st.no;
-  $('finalScore').innerHTML = st.ok + '<small>/' + TOTAL + '</small>';
-  let msg;
-  if(pct >= 90) msg = 'ممتاز! ' + pct + '% — انت جاهز للامتحان، راجع بس الأسئلة الغلط.';
-  else if(pct >= 75) msg = 'حلو أوي — ' + pct + '%. راجع الغلط ده كويس وهتوصل.';
-  else if(pct >= 50) msg = ' ' + pct + '% — نص الطريق. اقرا الشرح تحت لكل سؤال غلط، وجرب تاني.';
-  else msg = ' ' + pct + '% — محتاج مراجعة. اقرا القطع تاني والشرح، وبعدين اضغط «ابدأ من جديد».';
-  $('finalMsg').innerHTML = msg;
-
-  const wrap = $('wrongWrap');
-  wrap.innerHTML = '';
-  if(st.wrong.length === 0){
-    const p = document.createElement('p');
-    p.className = 'endmsg';
-    p.style.textAlign = 'center';
-    p.textContent = 'مفيش ولا سؤال غلط. 👌';
-    wrap.appendChild(p);
-  } else {
-    const h = document.createElement('div');
-    h.className = 'wronghead';
-    h.textContent = 'الأسئلة اللي غلطت فيها (' + st.wrong.length + ')';
-    wrap.appendChild(h);
-    st.wrong.forEach((item, n) => {
-      const q = item.q;
-      const d = document.createElement('div');
-      d.className = 'wq';
-      const nEl = document.createElement('p'); nEl.className = 'n';
-      nEl.textContent = (n + 1) + ' · سؤال ' + (item.pos + 1) + ' · ' + (LABELS[q.s] || '');
-      const qEl = document.createElement('p'); qEl.className = 'qt'; qEl.textContent = q.q;
-      const aEl = document.createElement('p'); aEl.className = 'ra';
-      aEl.innerHTML = 'الصح: <span></span>';
-      aEl.querySelector('span').textContent = q.o[q.a];
-      const eEl = document.createElement('p'); eEl.className = 'ex'; eEl.innerHTML = rich(q.e);
-      d.appendChild(nEl); d.appendChild(qEl); d.appendChild(aEl); d.appendChild(eEl);
-      wrap.appendChild(d);
-    });
-  }
-  $('nextBtn').textContent = 'ابدأ من جديد (ترتيب جديد)';
-  $('nextBtn').disabled = false;
-  $('nextBtn').dataset.restart = '1';
-  updateGrid();
-  window.scrollTo({top:0, behavior:'smooth'});
-}
-
-function restart(){
-  clearSaved();
-  S = freshState();
-  $('gridBox').classList.add('hidden');
-  $('gridBtn').textContent = 'كل الأسئلة';
-  $('jumpNum').value = '';
-  showQuiz();
-  render();
-  window.scrollTo({top:0, behavior:'instant'});
-}
-
-/* ---------- question grid ---------- */
-function buildGrid(){
-  const g = $('grid');
-  g.innerHTML = '';
-  for(let i=0;i<TOTAL;i++){
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.textContent = i + 1;
-    b.addEventListener('click', () => jumpTo(i + 1));
-    g.appendChild(b);
-  }
-}
-function updateGrid(){
-  const g = $('grid');
-  if(!g || !S) return;
-  const marks = {};
-  Object.keys(S.ans).forEach(k => {
-    const pos = +k;
-    marks[pos] = (S.ans[k] === QUESTIONS[S.order[pos]].a) ? 'ok' : 'bad';
-  });
-  Array.from(g.children).forEach((b, i) => {
-    let cls = marks[i] || '';
-    if(i === S.idx && !S.done) cls = (cls ? cls + ' ' : '') + 'cur';
-    b.className = cls;
-  });
-}
-
-/* ---------- wiring ---------- */
-$('nextBtn').addEventListener('click', () => {
-  if($('nextBtn').dataset.restart === '1'){
-    $('nextBtn').dataset.restart = '';
-    restart();
-  } else {
-    next();
-  }
-});
-
-$('jumpBtn').addEventListener('click', () => {
-  const v = $('jumpNum').value;
-  if(v === '' || v == null) return;
-  jumpTo(v);
-});
-$('jumpNum').addEventListener('keydown', e => {
-  if(e.key === 'Enter'){ e.preventDefault(); $('jumpBtn').click(); }
-});
-$('gridBtn').addEventListener('click', () => {
-  const box = $('gridBox');
-  const open = !box.classList.contains('hidden');
-  if(open){ box.classList.add('hidden'); $('gridBtn').textContent = 'كل الأسئلة'; }
-  else { box.classList.remove('hidden'); $('gridBtn').textContent = 'اقفل القائمة'; updateGrid(); box.scrollIntoView({behavior:'smooth', block:'nearest'}); }
-});
-
-$('bar').addEventListener('click', e => {
-  if(!S) return;
-  const bar = e.currentTarget;
-  const r = bar.getBoundingClientRect();
-  if(!r.width) return;
-  const rtl = getComputedStyle(bar).direction === 'rtl';
-  const ratio = rtl ? (r.right - e.clientX) / r.width : (e.clientX - r.left) / r.width;
-  const n = Math.min(TOTAL, Math.max(1, Math.ceil(ratio * TOTAL)));
-  jumpTo(n);
-});
-
-window.addEventListener('pagehide', save);
-document.addEventListener('visibilitychange', () => { if(document.hidden) save(); });
-
-/* ---------- boot ---------- */
-function boot(){
-  $('cTot').textContent = TOTAL;
-  $('jumpNum').max = TOTAL;
-  buildGrid();
-  const saved = loadSaved();
-  S = saved || freshState();
-  if(saved && hasProgress()){
-    showResume();
-  } else {
-    save();
-    showQuiz();
+    migrateOld();
     render();
-  }
-  updateGrid();
-}
-boot();
+})();
+
 </script>
 </body>
 </html>
